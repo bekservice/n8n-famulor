@@ -1,3 +1,8 @@
+## 2.16.0 — 2026-11-30
+
+- Added **Get assistant LLM backups** and **Update assistant LLM backups**. Configure fallback activation and up to three ordered Pipeline LLM catalog IDs per assistant.
+- After publication, update the community node to `n8n-nodes-famulor@2.16.0`.
+
 ## 2.15.0 — 2026-11-20
 
 - In **Carrier Connections → Switch the region of an imported Twilio number**, choose **Create Secure Trunk** and use the Managed Token from the preview to switch incoming and outgoing routing. The action uses the saved Twilio connection. Existing workflows keep their current trunk, direction and SIP login inputs.
