@@ -1,6 +1,6 @@
 ## 2.16.0 — 2026-11-30
 
-- Added **Get assistant LLM backups** and **Update assistant LLM backups**. Configure fallback activation and up to three ordered Pipeline LLM catalog IDs per assistant.
+- Added **Get assistant LLM backups** and **Update assistant LLM backups**. Configure fallback activation and up to three ordered catalog IDs for Pipeline, Standard Realtime or Half-Cascade. Speech-model backups must match the primary model’s provider and the workspace AI region.
 - After publication, update the community node to `n8n-nodes-famulor@2.16.0`.
 
 ## 2.15.0 — 2026-11-20
