@@ -353,11 +353,11 @@ describe('native API actions',()=>{
    for(const field of fields.filter(field=>field.required))assert.ok(saved.fields.some(old=>old.name===field.name&&old.in===field.in&&old.required),`${saved.id}: added required ${field.name}`);
   }
  });
- it('registers 541 native choices and preserves saved v2 action and webhook nodes',()=>{
-  assert.equal(operations.length,541);assert.equal(catalogSource.count,541);
+ it('registers 543 native choices and preserves saved v2 action and webhook nodes',()=>{
+  assert.equal(operations.length,543);assert.equal(catalogSource.count,543);
   const choices=node.description.properties.filter(prop=>prop.name==='operation').flatMap(prop=>prop.options??[]);
-  assert.equal(choices.length,541);
-  assert.equal(new Set(operations.map(operation=>operation.id )).size,541);
+  assert.equal(choices.length,543);
+  assert.equal(new Set(operations.map(operation=>operation.id )).size,543);
   assert.equal(new Famulor().getNodeType(2).description.version,2);
   assert.equal(new Famulor().getNodeType().description.version,3);
   assert.equal(new FamulorTrigger().getNodeType(2).description.version,2);
