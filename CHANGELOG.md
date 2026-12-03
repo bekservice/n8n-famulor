@@ -1,3 +1,8 @@
+## 2.17.0 — 2026-12-03
+
+- Use **Tools → Test HTTP or code tool** with type `code` to run a code-tool configuration with sample inputs and conversation variables. The request runs real code and can send real requests.
+- After publication, update your community node to `n8n-nodes-famulor@2.17.0`.
+
 ## 2.16.0 — 2026-12-02
 
 - Use **History → Change Inbox status for multiple conversations** to apply one status to up to 100 calls, email threads and messaging conversations. Review the result for each entry.

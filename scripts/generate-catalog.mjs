@@ -27,6 +27,24 @@ function field(schemaInput) {
 
 function bodyFields(input, operationId) {
   const schema = dereference(input) ?? {};
+  if (operationId === 'testTool' && schema.oneOf) {
+    const branches = schema.oneOf.map(dereference);
+    const http = branches.find(branch => branch.properties?.type?.enum?.includes('api'));
+    const code = branches.find(branch => branch.properties?.type?.enum?.includes('code'));
+    const httpFields = http && bodyFields(http);
+    const codeFields = code && bodyFields(code);
+    if (!httpFields?.some(entry => entry.name === 'config' && entry.required)
+      || !codeFields?.some(entry => entry.name === 'variables')) {
+      throw new Error('Unexpected tool test inputs. Preserve saved HTTP tests and the code test inputs.');
+    }
+    const existing = new Set(httpFields.map(entry => entry.name));
+    return [
+      ...httpFields.map(entry => entry.name === 'type'
+        ? { ...entry, enum: ['api', 'code'], required: false }
+        : entry),
+      ...codeFields.filter(entry => !existing.has(entry.name)).map(entry => ({ ...entry, required: false })),
+    ];
+  }
   if (operationId === 'switchTwilioRegion' && schema.oneOf) {
     const branches = schema.oneOf.map(dereference);
     const existing = branches.find(branch => branch.properties?.mode?.enum?.includes('existing'));
