@@ -1,3 +1,8 @@
+## 2.17.0 — 2026-12-04
+
+- In **Leads → List Audience contacts**, add conditions for name, phone or email and optionally a range for the next scheduled call attempt. Enter the contact conditions as a JSON array in **Contact Fields**. The **Create a segment** action accepts the same conditions in its existing **Filters** input.
+- After publication, update your community node to `n8n-nodes-famulor@2.17.0`.
+
 ## 2.16.0 — 2026-12-02
 
 - Use **History → Change Inbox status for multiple conversations** to apply one status to up to 100 calls, email threads and messaging conversations. Review the result for each entry.
