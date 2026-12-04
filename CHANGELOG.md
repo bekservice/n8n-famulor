@@ -1,3 +1,8 @@
+## 2.19.0 — 2026-12-04
+
+- In **Leads → List Audience contacts**, set **Match** to `any` to include contacts that satisfy at least one filter. Omit **Match** to require all conditions. Saved segments accept the same mode in their **Filters** input.
+- After publication, update your community node to `n8n-nodes-famulor@2.19.0`.
+
 ## 2.18.0 — 2026-12-04
 
 - Use **Tools → Test HTTP or code tool** with type `code` to test a code-tool configuration with sample inputs and conversation variables. Tests can send real requests.

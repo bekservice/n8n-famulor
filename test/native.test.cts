@@ -61,6 +61,23 @@ describe('native API actions',()=>{
    assert.deepEqual(JSON.parse(url.searchParams.get('contact_fields')!), conditions);
    assert.equal(url.searchParams.get('next_attempt_from'), '2026-12-05T00:00:00Z');
    assert.equal(url.searchParams.get('search'), 'renewal');
+   assert.equal(url.searchParams.get('match'), null);
+   return { statusCode: 200, body: { data: [] } };
+  }));
+ });
+
+ it('passes the configured OR mode with the Audience contact conditions', async () => {
+  const conditions = [
+   { field: 'name', op: 'contains', value: 'Demo, Inc.' },
+   { field: 'phone', op: 'starts_with', value: '+49' },
+  ];
+  await node.execute.call(context({
+   resource: 'Leads', operation: 'listAudienceContacts',
+   optionalFields: { query_match: 'any', query_contact_fields: JSON.stringify(conditions) },
+  }, async (request) => {
+   const url = new URL(request.url);
+   assert.equal(url.searchParams.get('match'), 'any');
+   assert.deepEqual(JSON.parse(url.searchParams.get('contact_fields')!), conditions);
    return { statusCode: 200, body: { data: [] } };
   }));
  });
