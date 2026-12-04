@@ -166,6 +166,29 @@ describe('native API actions',()=>{
   })), /managed_token/);
  });
 
+ it('passes WhatsApp callback checks only when a workflow opts in', async () => {
+  const operation = operations.find(item => item.id === 'startWhatsAppOutboundCall')!;
+  const calls: IHttpRequestOptions[] = [];
+  const send = async (request: IHttpRequestOptions) => {
+   calls.push(request);
+   return { statusCode: 201, body: { data: { id: uuid, status: 'ringing' } } };
+  };
+  const number = '+14155550123';
+  const base = { resource: operation.tag, operation: operation.id, body_connector_id: uuid, body_to_number: number };
+  for (const testCall of [undefined, false, true]) {
+   const optionalFields = testCall === undefined ? {} : { body_assistant_id: uuid, body_test_call: testCall };
+   await node.execute.call(context({ ...base, optionalFields }, send));
+   const last = calls[calls.length - 1];
+   assert.equal(last.method, 'POST');
+   assert.equal(last.url, 'https://app.famulor.io/api/v1/calls/whatsapp-outbound');
+   assert.deepEqual(last.body, {
+    connector_id: uuid, to_number: number,
+    ...(testCall === undefined ? {} : { assistant_id: uuid, test_call: testCall }),
+   });
+  }
+  assert.equal(calls.length, 3);
+ });
+
  it('discovers booking holidays and sends policy-only updates without losing saved inputs', async () => {
   const path = 'https://app.famulor.io/api/v1';
   const calls: IHttpRequestOptions[] = [];

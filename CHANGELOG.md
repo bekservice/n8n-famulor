@@ -1,3 +1,8 @@
+## 2.20.0 — 2026-12-04
+
+- In **Calls → Start outbound WhatsApp voice call**, add **Test Call** and the assigned outbound assistant to place a normally billed callback to a recipient who has granted calling permission. Existing workflows can omit the option.
+- After publication, update your community node to `n8n-nodes-famulor@2.20.0`.
+
 ## 2.19.0 — 2026-12-04
 
 - In **Leads → List Audience contacts**, set **Match** to `any` to include contacts that satisfy at least one filter. Omit **Match** to require all conditions. Saved segments accept the same mode in their **Filters** input.
