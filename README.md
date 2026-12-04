@@ -95,6 +95,10 @@ To upgrade an existing action node, select version 3, choose the native resource
 
 Use **Shopify → Read Shopify widget choices** with a linked store ID to read named choices and synchronization status. Public name publication is disabled by default. **Shopify → Synchronize Shopify widget choices** explicitly enables publication and publishes current eligible names as public Shopify storefront data. No extra Shopify permission request is required. Subsequent background updates preserve this opt-in. To disable publication, use the Shopify capabilities configuration through the HTTP/API workflow documented in the [Famulor Shopify app guide](https://docs.famulor.io/automations/shopify-app). Both need workspace owner/admin access and Assistants: Read; reading also needs Integrations: Read, synchronization Integrations: Write. Select the named widget and save the theme in Shopify. The store dropdown also requires Integrations: Read; use By ID when the credential only has write access to integrations. These operations do not activate a theme or modify a customer's order.
 
+## Code tools
+
+Use **Tools → Test HTTP or code tool** with a workspace plan that includes Custom Code. Add **Type** under Optional Fields and choose **Code**. Provide the code configuration and any sample **Values** or **Variables**. Use **Tool ID** to reuse saved secret inputs. Testing can send real requests, so review the configuration and destinations first. Inspect `ok`, `outcome` and `agent_receives` in the response. See the [Famulor Code Tools guide](https://docs.famulor.io/assistants/custom-code).
+
 ## Development and release
 
 ```sh
