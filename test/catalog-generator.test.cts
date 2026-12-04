@@ -119,3 +119,33 @@ it('refreshes the Twilio switch union and preserves saved existing-trunk fields'
   rmSync(root, { recursive: true, force: true });
  }
 });
+
+it('offers a code tool test without changing saved HTTP test inputs', () => {
+  const catalog = readFileSync('nodes/Famulor/v3/generated/catalog.ts', 'utf8');
+  const descriptor = catalog.split('\n').find(line => line.startsWith('  {"id":"testTool"'));
+  assert.ok(descriptor);
+  const operation = JSON.parse(descriptor.trim().replace(/,$/, ''));
+  const fields = operation.body.fields as Array<{
+    name: string;
+    type: string;
+    required: boolean;
+    enum?: string[];
+    format?: string;
+    default?: string;
+  }>;
+  assert.deepEqual(fields.filter(field => ['tool_id', 'config', 'values', 'call_values'].includes(field.name))
+    .map(({ name, type, required }) => ({ name, type, required })), [
+    { name: 'tool_id', type: 'string', required: false },
+    { name: 'config', type: 'object', required: true },
+    { name: 'values', type: 'object', required: false },
+    { name: 'call_values', type: 'object', required: false },
+  ]);
+  assert.equal(fields.find(field => field.name === 'tool_id')?.format, 'uuid');
+  const mode = fields.find(field => field.name === 'type');
+  assert.deepEqual(mode?.enum, ['api', 'code']);
+  assert.equal(mode?.required, false);
+  assert.equal(mode?.default, undefined);
+  const variables = fields.find(field => field.name === 'variables');
+  assert.equal(variables?.type, 'object');
+  assert.equal(variables?.required, false);
+});
