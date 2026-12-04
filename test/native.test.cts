@@ -41,6 +41,30 @@ function assertSavedRequiredness(operation: typeof operations[number], before: A
 }
 
 describe('native API actions',()=>{
+ it('sends Audience field conditions as one JSON value alongside existing filters', async () => {
+  const conditions = [
+   { field: 'phone', op: 'starts_with', value: '+49' },
+   { field: 'name', op: 'not_contains', value: 'Demo, Inc.' },
+  ];
+  const params = {
+   resource: 'Leads', operation: 'listAudienceContacts',
+   optionalFields: {
+    query_contact_fields: JSON.stringify(conditions),
+    query_next_attempt_from: '2026-12-05T00:00:00Z',
+    query_search: 'renewal',
+   },
+  };
+  await node.execute.call(context(params, async (request) => {
+   assert.equal(request.method, 'GET');
+   const url = new URL(request.url);
+   assert.equal(url.pathname, '/api/v1/leads');
+   assert.deepEqual(JSON.parse(url.searchParams.get('contact_fields')!), conditions);
+   assert.equal(url.searchParams.get('next_attempt_from'), '2026-12-05T00:00:00Z');
+   assert.equal(url.searchParams.get('search'), 'renewal');
+   return { statusCode: 200, body: { data: [] } };
+  }));
+ });
+
  it('requires the observed switch revision when restoring Twilio routing', async () => {
   const operation = operations.find(op => op.id === 'restoreTwilioRegion')!;
   const revision = '00000000-0000-4000-8000-000000000002';
