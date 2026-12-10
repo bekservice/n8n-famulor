@@ -11,6 +11,11 @@ function context(event:string,body:IDataObject,signature?:string,filter='',raw?:
 }
 describe('signed native webhooks',()=>{
  for(const event of webhookEvents)it(`accepts a valid ${event} event`,async()=>{const body={event,data:{id:'record'}};assert.deepEqual((await trigger.webhook.call(context(event,body))).workflowData,[[{json:body}]]);});
+ it('keeps Loop completions separate from assistant calls and ignores hidden assistant filters',async()=>{
+  const body={event:'loop.call.completed',data:{call_id:'abc',post_call:{status:'unavailable'}}};
+  assert.deepEqual((await trigger.webhook.call(context('loop.call.completed',body,undefined,'stale'))).workflowData,[[{json:body}]]);
+  assert.deepEqual((await trigger.webhook.call(context('call.completed',body))).workflowData,[[]]);
+ });
  it('rejects an invalid signature and modified body',async()=>{assert.equal((await trigger.webhook.call(context('call.completed',{event:'call.completed'},'sha256='+'0'.repeat(64)))).noWebhookResponse,true);});
  it('requires the selected event and assistant filter to match',async()=>{
   assert.deepEqual((await trigger.webhook.call(context('call.completed',{event:'booking.created'}))).workflowData,[[]]);

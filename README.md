@@ -1,6 +1,6 @@
 # Famulor for n8n
 
-Official community package for the [Famulor workspace API](https://docs.famulor.io/api-reference/introduction): **533 native actions**, **32 polling events** and **five signed webhook events**.
+Official community package for the [Famulor workspace API](https://docs.famulor.io/api-reference/introduction): **546 native actions**, **32 polling events** and **six signed webhook events**.
 
 Package: `n8n-nodes-famulor` · Maintained by **BEK Service GmbH (@bekservice)** · [Famulor](https://app.famulor.io) · [Integration guide](https://docs.famulor.io/automations/n8n)
 
@@ -70,12 +70,12 @@ The 32 events include new inbound/outbound/web calls, call completion/failure/no
 
 ## Signed webhooks
 
-New **Famulor Trigger version 4** nodes use automatic registration for `call.completed`, `conversation.ended`, `booking.created`, `booking.cancelled` and `booking.rescheduled`.
+New **Famulor Trigger version 4** nodes use automatic registration for `call.completed`, `loop.call.completed`, `conversation.ended`, `booking.created`, `booking.cancelled` and `booking.rescheduled`.
 
 1. Create **Famulor Webhook API** credentials with the workspace API key and a strong signing secret of 16–256 characters. Connection testing uses read-only `GET /api/v1/me`; an existing remote signing secret cannot be compared through that endpoint.
-2. The key needs **Settings: Read**, **Settings: Write**, and **Calls: Read** for call/conversation events or **Bookings: Read** for booking events. The credential must have workspace admin authority.
+2. The key needs **Settings: Read**, **Settings: Write**, and **Calls: Read** for assistant calls and conversations, **Loop: Read** for Loop calls or **Bookings: Read** for booking events. The credential must have workspace admin authority.
 3. Choose one event and activate the workflow. n8n registers a dedicated signed subscription at `POST /api/v1/webhooks`. Deactivation deletes only its own subscription. A stable subscription UUID makes repeated registration safe after an ambiguous response.
-4. Use the optional assistant filter for call/conversation events. Other webhook destinations and unrelated workflows remain unchanged.
+4. Use the optional assistant filter for assistant call and conversation events. For `loop.call.completed`, grant `settings:write` and `loop:read`. Check `data.post_call.status` before reading the summary or transcript. Filter on `data.membership_ids` in the workflow to select a team member. Other webhook destinations and unrelated workflows remain unchanged.
 
 The receiver verifies `X-Famulor-Signature: sha256=<HMAC-SHA256(raw_body, secret)>` before emitting. Missing or incorrect signatures return HTTP 401. Signatures do not prevent replay; deduplicate by event/resource ID before downstream writes. No live event is sent by registration or connection testing.
 
@@ -121,7 +121,7 @@ node scripts/generate-catalog.mjs path/to/openapi.json --add-operations newOpera
 
 Replace `newOperationId` with an operation not already in this catalog, and omit `--check` to add it. Additive mode rejects unknown or duplicate IDs and any replacement of an existing operation. Metadata keeps the original full-catalog SHA and records the source SHA plus operation IDs for each additive selection; it does not claim the entire latest specification was imported. The generator also retains `--add-optional-fields` for adding only optional inputs to an existing operation, and `--refresh-operations` for a reviewed scoped refresh that preserves saved routes, field names, types and requiredness. These scoped modes preserve unrelated operation descriptors.
 
-Tests protect all 501 upstream 2.5.0 and 510 saved 2.8.0 operation inputs and execute all 533 registered native choices with actual n8n builder defaults, every polling event's baseline/emission/deduplication path, all signed webhook event choices, selectors, pagination failures, optional-input behavior and saved-node version routing against mocked HTTP. These tests do not start real calls, send messages, purchase resources or alter customer workspaces.
+Tests protect all 501 upstream 2.5.0 and 510 saved 2.8.0 operation inputs and execute all 546 registered native choices with actual n8n builder defaults, every polling event's baseline/emission/deduplication path, all signed webhook event choices, selectors, pagination failures, optional-input behavior and saved-node version routing against mocked HTTP. These tests do not start real calls, send messages, purchase resources or alter customer workspaces.
 
 Release by pushing the reviewed commit and a matching version tag. The existing **Publish** GitHub Actions workflow installs the lockfile, builds, lints, tests, and publishes the package with npm provenance. npm publication and n8n Creator Portal verification are separate outcomes.
 
