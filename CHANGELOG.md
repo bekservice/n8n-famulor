@@ -1,6 +1,8 @@
-## 2.20.0 — 2026-12-10
+## 2.20.0 — 2026-12-11
 
 - Read or update personal transcription preferences and workspace extraction fields with four new Loop actions. Personal settings require a user-owned credential. Workspace settings require administrator access.
+- Manage member transcription, availability, and team groups. Workspace administrators can lock personal Loop settings for an individual member.
+- Filter **List Loop calls** by phone status, Inbox status, assignment, date, and duration. Inbox filters also require `calls:read`.
 - Choose `loop.call.completed` in the signed Famulor Trigger to receive completed Loop calls, including the post-call processing outcome. Assistant call triggers keep their existing behavior.
 - After publication, update your community node to `n8n-nodes-famulor@2.20.0`.
 
