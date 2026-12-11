@@ -1,3 +1,8 @@
+## 2.22.0 — 2026-12-11
+
+- Run history actions now supports the Loop kind for resending a completed call's signed webhooks. Existing History action values and trigger payloads are unchanged.
+- After publication, update your community node to `n8n-nodes-famulor@2.22.0`.
+
 ## 2.21.0 — 2026-12-11
 
 - Read the current generation and estimated credits for a retained Loop call recording. Start a one-off transcription or repeat it after approval with a user-owned credential.
