@@ -1,6 +1,6 @@
 # Famulor for n8n
 
-Official community package for the [Famulor workspace API](https://docs.famulor.io/api-reference/introduction): **546 native actions**, **32 polling events** and **six signed webhook events**.
+Official community package for the [Famulor workspace API](https://docs.famulor.io/api-reference/introduction): **553 native actions**, **32 polling events** and **six signed webhook events**.
 
 Package: `n8n-nodes-famulor` · Maintained by **BEK Service GmbH (@bekservice)** · [Famulor](https://app.famulor.io) · [Integration guide](https://docs.famulor.io/automations/n8n)
 
@@ -44,6 +44,14 @@ Famulor enforces workspace scopes, permissions, plan entitlements, feature acces
 - Requests stay within the configured HTTPS Famulor origin and `/api/v1`. Redirects are not followed, credentials are not echoed in errors, and action output is linked to its input item.
 
 Example read-only action: **Account → Get current credential** (`getMe`). Example outbound call: **Calls → Start an outbound call**, select an assistant and provide `to_number` in E.164 format. Create/sending/purchase operations perform real writes when you execute them.
+
+## Transcribe a Loop recording
+
+Use a user-owned credential with `loop:read` and `loop:write`. Choose **Famulor Loop → Get Loop call transcription status** with the public call ID. Check `can_transcribe`, the current `generation` and `estimated_credits`. A missing estimate means the cost is unknown. Keep personal scope unless the user has authorized workspace access as an owner or administrator.
+
+After the user approves the cost and target recording, choose **Start or repeat Loop call transcription**. Map the current generation to `expected_generation`, including zero, and supply a fresh UUID as `request_id`. Keep the same call ID and scope. Retry an uncertain response with the same request ID and generation. An intentional new run needs fresh approval, a new request ID and the latest generation.
+
+Check the status until processing finishes, then read **Get a Loop call** for the result. The previous transcript remains available while the replacement is running. A rerun does not replay `loop.call.completed` or repeat automatic triage. This action leaves future transcription preferences unchanged.
 
 ## Private AI Avatars
 
@@ -121,7 +129,7 @@ node scripts/generate-catalog.mjs path/to/openapi.json --add-operations newOpera
 
 Replace `newOperationId` with an operation not already in this catalog, and omit `--check` to add it. Additive mode rejects unknown or duplicate IDs and any replacement of an existing operation. Metadata keeps the original full-catalog SHA and records the source SHA plus operation IDs for each additive selection; it does not claim the entire latest specification was imported. The generator also retains `--add-optional-fields` for adding only optional inputs to an existing operation, and `--refresh-operations` for a reviewed scoped refresh that preserves saved routes, field names, types and requiredness. These scoped modes preserve unrelated operation descriptors.
 
-Tests protect all 501 upstream 2.5.0 and 510 saved 2.8.0 operation inputs and execute all 546 registered native choices with actual n8n builder defaults, every polling event's baseline/emission/deduplication path, all signed webhook event choices, selectors, pagination failures, optional-input behavior and saved-node version routing against mocked HTTP. These tests do not start real calls, send messages, purchase resources or alter customer workspaces.
+Tests protect all 501 upstream 2.5.0 and 510 saved 2.8.0 operation inputs and execute all 553 registered native choices with actual n8n builder defaults, every polling event's baseline/emission/deduplication path, all signed webhook event choices, selectors, pagination failures, optional-input behavior and saved-node version routing against mocked HTTP. These tests do not start real calls, send messages, purchase resources or alter customer workspaces.
 
 Release by pushing the reviewed commit and a matching version tag. The existing **Publish** GitHub Actions workflow installs the lockfile, builds, lints, tests, and publishes the package with npm provenance. npm publication and n8n Creator Portal verification are separate outcomes.
 

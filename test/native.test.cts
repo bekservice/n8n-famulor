@@ -41,6 +41,26 @@ function assertSavedRequiredness(operation: typeof operations[number], before: A
 }
 
 describe('native API actions',()=>{
+ it('reads a Loop estimate and preserves the same approved request ID, zero generation and scope on retry', async () => {
+  const params = { resource: 'Famulor Loop', path_id: uuid, optionalFields: { query_scope: 'workspace' } };
+  const requestId = '00000000-0000-4000-8000-000000000002';
+  const calls: IHttpRequestOptions[] = [];
+  const send = async (request: IHttpRequestOptions) => {
+   calls.push(request);
+   return { statusCode: request.method === 'GET' ? 200 : 202, body: { data: { generation: request.method === 'GET' ? 0 : 1, status: request.method === 'GET' ? 'idle' : 'processing' } } };
+  };
+  await node.execute.call(context({ ...params, operation: 'getLoopCallTranscription' }, send));
+  const approved = { ...params, operation: 'requestLoopCallTranscription', body_request_id: requestId, body_expected_generation: 0 };
+  await node.execute.call(context(approved, send));
+  await node.execute.call(context(approved, send));
+  assert.deepEqual(calls.map(call => call.method), ['GET', 'POST', 'POST']);
+  for (const call of calls) {
+   const url = new URL(call.url);
+   assert.equal(url.pathname, '/api/v1/loop/calls/' + uuid + '/transcription');
+   assert.equal(url.searchParams.get('scope'), 'workspace');
+   if (call.method === 'POST') assert.deepEqual(call.body, { request_id: requestId, expected_generation: 0 });
+  }
+ });
  it('sends Audience field conditions as one JSON value alongside existing filters', async () => {
   const conditions = [
    { field: 'phone', op: 'starts_with', value: '+49' },
@@ -394,11 +414,11 @@ describe('native API actions',()=>{
    for(const field of fields.filter(field=>field.required))assert.ok(saved.fields.some(old=>old.name===field.name&&old.in===field.in&&old.required),`${saved.id}: added required ${field.name}`);
   }
  });
- it('registers 551 native choices and preserves saved v2 action and webhook nodes',()=>{
-  assert.equal(operations.length,551);assert.equal(catalogSource.count,551);
+ it('registers 553 native choices and preserves saved v2 action and webhook nodes',()=>{
+  assert.equal(operations.length,553);assert.equal(catalogSource.count,553);
   const choices=node.description.properties.filter(prop=>prop.name==='operation').flatMap(prop=>prop.options??[]);
-  assert.equal(choices.length,551);
-  assert.equal(new Set(operations.map(operation=>operation.id )).size,551);
+  assert.equal(choices.length,553);
+  assert.equal(new Set(operations.map(operation=>operation.id )).size,553);
   assert.equal(new Famulor().getNodeType(2).description.version,2);
   assert.equal(new Famulor().getNodeType().description.version,3);
   assert.equal(new FamulorTrigger().getNodeType(2).description.version,2);
