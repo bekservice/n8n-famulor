@@ -1,3 +1,9 @@
+## 2.21.0 — 2026-12-11
+
+- Read the current generation and estimated credits for a retained Loop call recording. Start a one-off transcription or repeat it after approval with a user-owned credential.
+- Existing actions, polling events and signed webhook events keep their saved inputs and behavior.
+- After publication, update your community node to `n8n-nodes-famulor@2.21.0`.
+
 ## 2.20.0 — 2026-12-11
 
 - Read or update personal transcription preferences and workspace extraction fields with four new Loop actions. Personal settings require a user-owned credential. Workspace settings require administrator access.
