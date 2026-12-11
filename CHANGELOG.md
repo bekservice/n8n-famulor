@@ -1,3 +1,8 @@
+## 2.22.0 — 2026-12-11
+
+- Add an optional inbound assignment to **Update Phone Number** and **Set a Loop phone number route**. Connect one line without moving other numbers and pass the expected current destination. Existing saved fields retain their names and types.
+- After publication, update your community node to `n8n-nodes-famulor@2.22.0`.
+
 ## 2.21.0 — 2026-12-11
 
 - Read the current generation and estimated credits for a retained Loop call recording. Start a one-off transcription or repeat it after approval with a user-owned credential.
