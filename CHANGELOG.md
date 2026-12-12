@@ -1,7 +1,13 @@
-## 2.22.0 — 2026-12-11
+## 2.23.0 — 2026-12-12
 
 - Add an optional inbound assignment to **Update Phone Number** and **Set a Loop phone number route**. Connect one line without moving other numbers and pass the expected current destination. Existing saved fields retain their names and types.
-- After publication, update your community node to `n8n-nodes-famulor@2.22.0`.
+- After publication, update your community node to `n8n-nodes-famulor@2.23.0`.
+
+## 2.22.0 — 2026-12-12
+
+- Check a local number address in Germany, Austria or Switzerland before submitting a verification. Towns and area codes are suggestions. Swiss street lookup requires explicit permission.
+- The new action uses `phone_numbers:read`. Saved actions and triggers keep their inputs.
+- After publication, update the community package to `n8n-nodes-famulor@2.22.0`.
 
 ## 2.21.0 — 2026-12-11
 
