@@ -1,3 +1,8 @@
+## 2.22.0 — 2026-12-12
+
+- Read yesterday’s workspace results and matched credits. Preview a proposed improvement for a failed test and compare it with current and saved instructions after approval.
+- Existing actions and triggers keep their saved inputs. After publication, update your community node to `n8n-nodes-famulor@2.22.0`.
+
 ## 2.21.0 — 2026-12-11
 
 - Read the current generation and estimated credits for a retained Loop call recording. Start a one-off transcription or repeat it after approval with a user-owned credential.
