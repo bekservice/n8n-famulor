@@ -41,6 +41,17 @@ function assertSavedRequiredness(operation: typeof operations[number], before: A
 }
 
 describe('native API actions',()=>{
+ it('preserves both hours of a clock change in the workspace briefing', async () => {
+  const hourly = ['2026-10-25T00:00:00.000Z', '2026-10-25T01:00:00.000Z'].map((start_at, conversations) => (
+   { start_at, conversations, bookings: 0, leads: 0, callbacks: 0 }
+  ));
+  const data = { day: '2026-10-25', timezone: 'Europe/Berlin', hourly, conversations: 1 };
+  const result = await node.execute.call(context(
+   { resource: 'Dashboards', operation: 'getWorkspaceBriefing' },
+   async () => ({ statusCode: 200, body: { data } }),
+  ));
+  assert.deepEqual(result[0][0].json, data);
+ });
  it('previews without a confirmation and forwards only the approved comparison on retry', async () => {
   const calls: IHttpRequestOptions[] = [];
   const send = async (request: IHttpRequestOptions) => {
