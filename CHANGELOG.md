@@ -1,3 +1,9 @@
+## 2.22.0 — 2026-12-12
+
+- Check a local number address in Germany, Austria or Switzerland before submitting a verification. Towns and area codes are suggestions. Swiss street lookup requires explicit permission.
+- The new action uses `phone_numbers:read`. Saved actions and triggers keep their inputs.
+- After publication, update the community package to `n8n-nodes-famulor@2.22.0`.
+
 ## 2.21.0 — 2026-12-11
 
 - Read the current generation and estimated credits for a retained Loop call recording. Start a one-off transcription or repeat it after approval with a user-owned credential.
