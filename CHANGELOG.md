@@ -1,3 +1,8 @@
+## 2.26.0 — 2026-12-13
+
+- Choose a Messenger Page with a Business Login code. Existing token mappings stay available.
+- After publication, update your community node to `n8n-nodes-famulor@2.26.0`.
+
 ## 2.25.0 — 2026-12-13
 
 - Set the announcement and text used during an assistant’s knowledge search.
