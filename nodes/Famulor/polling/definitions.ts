@@ -1,4 +1,4 @@
-export type PollDefinition = { name: string; displayName: string; description: string; path: string; timeField?: string; query?: Record<string, string>; completed?: boolean; campaign?: boolean; snapshot?: boolean; messaging?: boolean; once?: boolean; ordered?: boolean; unpaged?: boolean; dataKey?: string };
+export type PollDefinition = { name: string; displayName: string; description: string; path: string; timeField?: string; query?: Record<string, string>; completed?: boolean; campaign?: boolean; snapshot?: boolean; messaging?: boolean; once?: boolean; ordered?: boolean; unpaged?: boolean; dataKey?: string; inboxKey?: boolean };
 
 export const pollingDefinitions: PollDefinition[] = [
   {
@@ -204,6 +204,19 @@ export const pollingDefinitions: PollDefinition[] = [
     "query": {
       "direction": "inbound"
     }
+  },
+  {
+    "name": "newInboxEntry",
+    "displayName": "New Inbox Entry",
+    "description": "Triggers when a call, email, chat or Loop call enters the open Inbox after the workflow is activated, and again when a solved entry returns to the Inbox. Needs the Inbox switched on in the workspace (Settings → Data → Triage). Existing entries are skipped.",
+    "path": "/history/inbox",
+    "query": {
+      "view": "open",
+      "sort": "newest"
+    },
+    "snapshot": true,
+    "once": true,
+    "inboxKey": true
   },
   {
     "name": "newKnowledgeBase",

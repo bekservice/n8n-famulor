@@ -127,6 +127,7 @@ function failureHint(status: number | undefined, path: string): string {
   if (status === 403 && path.split('?')[0] === '/me/credit-notifications') {
     return 'Personal low-credit warning preferences require a user-owned credential with the settings scope. Service-account keys cannot access these preferences. Manage personal warnings in Famulor Settings.';
   }
+  if (status === 409 && path.split('?')[0] === '/history/inbox') return 'Switch on the Inbox in Famulor (Settings → Data → Triage), then activate the workflow again.';
   if (status === 401) return 'Check that the saved API key is valid and has not expired or been revoked.';
   if (status === 402) return 'Check workspace credits and plan access.';
   if (status === 403) return 'Check the API key scopes, workspace permissions and feature access.';
