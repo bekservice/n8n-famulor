@@ -10,10 +10,10 @@ const campaignId='00000000-0000-4000-8000-000000000003';
 function fixture(definition:PollDefinition,state:IDataObject,rows:Record<string,unknown>[],mode='trigger',send?: (req:IHttpRequestOptions)=>Promise<unknown>):IPollFunctions {
  return {getMode:()=>mode,getActivationMode:()=> 'activate',getNode:()=>({name:'Famulor Polling Trigger',typeVersion:1,credentials:{famulorApi:{id:'test-credential'}}}),getWorkflowStaticData:()=>state,getCredentials:async()=>({apiKey:'test-key',baseUrl:'https://app.famulor.io'}),getNodeParameter:(name:string,fallback:unknown)=>name==='event'?definition.name:name==='campaignId'?campaignId:fallback,helpers:{httpRequestWithAuthentication:async function(_name:string,req:IHttpRequestOptions){if(send)return send(req);const offset=Number(new URL(req.url).searchParams.get('offset')??0);const page=rows.slice(offset,offset+100);return {statusCode:200,body:{data:definition.dataKey?{[definition.dataKey]:page}:page}};}}} as unknown as IPollFunctions;
 }
-function row(id:string,time:number,definition:PollDefinition):Record<string,unknown>{return {id,...definition.query,created_at:new Date(time).toISOString(),updated_at:new Date(time).toISOString(),last_activity_at:new Date(time).toISOString(),ended_at:new Date(time).toISOString()};}
+function row(id:string,time:number,definition:PollDefinition):Record<string,unknown>{return {id,kind:'call',...definition.query,created_at:new Date(time).toISOString(),updated_at:new Date(time).toISOString(),last_activity_at:new Date(time).toISOString(),ended_at:new Date(time).toISOString()};}
 
 describe('native polling events',()=>{
- it('registers all 32 events with unique names',()=>{assert.equal(pollingDefinitions.length,32);assert.equal(new Set(pollingDefinitions.map(def=>def.name)).size,32);});
+ it('registers all 33 events with unique names',()=>{assert.equal(pollingDefinitions.length,33);assert.equal(new Set(pollingDefinitions.map(def=>def.name)).size,33);});
  for(const definition of pollingDefinitions)it(`${definition.displayName}: initialize, emit, dedupe and manual test`,async t=>{
   let now=Date.parse('2026-10-04T00:00:00Z');t.mock.method(Date,'now',()=>now);
   const state:IDataObject={};const rows=[row('old',now-60000,definition)];
@@ -81,5 +81,53 @@ describe('native polling events',()=>{
   rows[0]=row('old-thread',now-1000,definition);assert.equal(await trigger.poll.call(context),null);
   now+=POLLING_LOOKBACK_MS+1000;rows.unshift(row('new-thread',now,definition));await trigger.poll.call(context);
   const checkpoint=state.famulorCheckpoint as unknown as {seen:Record<string,string>};assert.equal(Object.keys(checkpoint.seen).length,1);
+ });
+});
+
+describe('New Inbox Entry',()=>{
+ const definition=pollingDefinitions.find(def=>def.name==='newInboxEntry')!;
+ const entry=(kind:string,id:string,inboxAt:string|null,channel='call')=>({id,kind,channel,triage:{inbox_status:'open',inbox_at:inboxAt}});
+ const ids=(result:Awaited<ReturnType<typeof trigger.poll>>)=>result?.[0].map(item=>item.json.id);
+ it('reads the open Inbox, newest first',async()=>{
+  const urls:string[]=[];
+  await trigger.poll.call(fixture(definition,{},[],'trigger',async req=>{urls.push(req.url);return {statusCode:200,body:{data:[]}};}));
+  assert.deepEqual(urls,['https://app.famulor.io/api/v1/history/inbox?view=open&sort=newest&limit=100&offset=0']);
+ });
+ it('keys entries by kind, not channel, so equal IDs of different kinds both fire',async()=>{
+  const state:IDataObject={};const rows:Record<string,unknown>[]=[];const context=fixture(definition,state,rows);
+  await trigger.poll.call(context);
+  rows.push(entry('messaging','same','2026-10-04T00:00:01Z','whatsapp'),entry('email','same','2026-10-04T00:00:01Z','email'));
+  assert.deepEqual(ids(await trigger.poll.call(context)),['same','same']);
+  assert.equal(await trigger.poll.call(context),null);
+ });
+ it('fires again when a solved entry returns, once per stay in the Inbox',async()=>{
+  const state:IDataObject={};const rows:Record<string,unknown>[]=[];const context=fixture(definition,state,rows);
+  await trigger.poll.call(context);
+  rows.push(entry('email','a','2026-10-04T00:00:01Z'));
+  assert.equal((await trigger.poll.call(context))?.[0].length,1);
+  assert.equal(await trigger.poll.call(context),null);
+  rows.length=0;assert.equal(await trigger.poll.call(context),null);
+  rows.push(entry('email','a','2026-10-04T01:00:00Z'));
+  assert.equal((await trigger.poll.call(context))?.[0].length,1);
+  assert.equal(await trigger.poll.call(context),null);
+ });
+ it('does not emit a baseline of more than 100 open entries',async()=>{
+  const state:IDataObject={};const rows=Array.from({length:150},(_,i)=>entry('call',`c${i}`,'2026-10-03T00:00:00Z'));const context=fixture(definition,state,rows);
+  assert.equal(await trigger.poll.call(context),null);assert.equal(await trigger.poll.call(context),null);
+ });
+ it('drops keys of entries that left the Inbox after the lookback window',async t=>{
+  let now=Date.parse('2026-10-04T00:00:00Z');t.mock.method(Date,'now',()=>now);
+  const state:IDataObject={};const rows:Record<string,unknown>[]=[entry('call','x','2026-10-03T00:00:00Z')];const context=fixture(definition,state,rows);
+  await trigger.poll.call(context);rows.length=0;
+  now+=1000;await trigger.poll.call(context);
+  assert.equal(Object.keys((state.famulorCheckpoint as {seen:object}).seen).length,1);
+  now+=POLLING_LOOKBACK_MS+1000;await trigger.poll.call(context);
+  assert.equal(Object.keys((state.famulorCheckpoint as {seen:object}).seen).length,0);
+  t.mock.restoreAll();
+ });
+ it('explains a 409 and keeps the state',async()=>{
+  const state:IDataObject={};await trigger.poll.call(fixture(definition,state,[]));const before=JSON.stringify(state);
+  await assert.rejects(trigger.poll.call(fixture(definition,state,[],'trigger',async()=>({statusCode:409,body:{error:'Inbox is off'}}))),/Switch on the Inbox/);
+  assert.equal(JSON.stringify(state),before);
  });
 });

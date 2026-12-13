@@ -1,6 +1,6 @@
 # Famulor for n8n
 
-Official community package for the [Famulor workspace API](https://docs.famulor.io/api-reference/introduction): **556 native actions**, **32 polling events** and **six signed webhook events**.
+Official community package for the [Famulor workspace API](https://docs.famulor.io/api-reference/introduction): **556 native actions**, **33 polling events** and **six signed webhook events**.
 
 Package: `n8n-nodes-famulor` · Maintained by **BEK Service GmbH (@bekservice)** · [Famulor](https://app.famulor.io) · [Integration guide](https://docs.famulor.io/automations/n8n)
 
@@ -73,7 +73,7 @@ Private avatars stay in their workspace. Photo upload or webcam capture is also 
 
 Add **Famulor Polling Trigger**, select an event and the polling schedule. Campaign-lead events also require the campaign UUID.
 
-The 32 events include new inbound/outbound/web calls, call completion/failure/no-answer, new assistants/contacts/campaigns, campaign start/pause/completion and lead addition/completion, conversation/email/WhatsApp activity, new numbers/knowledge/tools/automations/missions/segments/suppression entries, bookings and booking cancellation/completion/event types, and callback creation/completion.
+The 33 events include new inbound/outbound/web calls, call completion/failure/no-answer, new assistants/contacts/campaigns, campaign start/pause/completion and lead addition/completion, conversation/email/WhatsApp activity, new Inbox entries (the Inbox must be switched on; a solved entry that returns fires again), new numbers/knowledge/tools/automations/missions/segments/suppression entries, bookings and booking cancellation/completion/event types, and callback creation/completion.
 
 - The first active poll establishes a baseline and emits no historical events. Existing assignments and statuses are skipped.
 - A call created before activation can still emit completion when it ends after activation. Reanalysis does not emit another completion.

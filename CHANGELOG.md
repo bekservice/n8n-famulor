@@ -1,3 +1,8 @@
+## 2.31.0 — 2026-12-13
+
+- Start a workflow when a call, email, chat or Loop call enters the open Inbox with the new Famulor Polling Trigger event New Inbox Entry. It fires again when a solved entry returns to the Inbox. Switch the Inbox on under Settings → Data → Triage first. Entries already in the Inbox when you activate the workflow are skipped.
+- After publication, update your community node to `n8n-nodes-famulor@2.31.0`.
+
 ## 2.30.0 — 2026-12-13
 
 - Resend signed webhooks for one completed Loop call using Run history actions.
