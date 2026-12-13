@@ -1,3 +1,8 @@
+## 2.31.0 — 2026-12-13
+
+- Enable the workspace signature separately for Gmail and Outlook. A saved reply draft has delivery status draft.
+- After publication, update your community node to `n8n-nodes-famulor@2.31.0`.
+
 ## 2.30.0 — 2026-12-13
 
 - Resend signed webhooks for one completed Loop call using Run history actions.
