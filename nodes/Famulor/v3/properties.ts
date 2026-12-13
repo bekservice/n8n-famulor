@@ -39,6 +39,7 @@ const bookingPatchFields = new Set([
 export function isLegacyTopLevelField(operation: ApiOperation, name: string): boolean {
   return (operation.id === 'createEmailAddress' && name === 'body_domain_id')
     || (operation.id === 'submitPhoneNumberVerification' && name === 'body_prefix')
+    || (operation.id === 'listMessengerFacebookPages' && name === 'body_access_token')
     || (operation.id === 'updateBookingEventType' && bookingPatchFields.has(name));
 }
 

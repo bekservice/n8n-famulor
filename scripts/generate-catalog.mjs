@@ -66,7 +66,12 @@ function bodyFields(input, operationId) {
       { ...managedToken, required: false },
     ];
   }
-  if (schema.oneOf || schema.anyOf || !schema.properties) return undefined;
+  const variants = schema.oneOf ?? schema.anyOf ?? [];
+  // If the variants only require different named inputs, keep those inputs
+  // available in the UI. The API validates which combination was sent.
+  if (!schema.properties || variants.some(variant =>
+    Object.keys(variant).length !== 1 || !Array.isArray(variant.required)
+  )) return undefined;
   // Conditional requirements add no input fields. Composed schemas that can
   // change the shape still use the JSON editor.
   if (schema.allOf && !schema.allOf.every(rule =>
@@ -184,8 +189,10 @@ if (refreshIndex !== -1) {
         // keys remain at the top level of a saved node (see properties.ts).
         const isBookingPatchRelaxation = id === 'updateBookingEventType'
           && !field.in && field.required && replacement?.required === false;
+        const acceptsLoginCode = id === 'listMessengerFacebookPages' && field.name === 'access_token' &&
+          field.required && replacement?.required === false && next.body?.fields?.some(input => input.name === 'code');
         if (!replacement || ['type', 'format'].some(key => replacement[key] !== field[key])
-          || (replacement.required !== field.required && !isBookingPatchRelaxation)) {
+          || (replacement.required !== field.required && !isBookingPatchRelaxation && !acceptsLoginCode)) {
           throw new Error(`Scoped refresh changes saved ${id} ${field.name}`);
         }
       }

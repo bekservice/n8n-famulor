@@ -471,6 +471,26 @@ describe('native API actions',()=>{
   await assert.rejects(run(undefined,undefined),/area code/);
   await assert.rejects(run('local',' '),/area code/);
  });
+ it('keeps saved Messenger token inputs and supports the Business Login Page selection',async()=>{
+  const list = {resource:'Messaging',operation:'listMessengerFacebookPages'};
+  const requests: unknown[] = [];
+  const send = async (req: IHttpRequestOptions) => {
+   requests.push(req.body);
+   return {statusCode:200,body:{data:{pages:[{id:'123',name:'Support',page_selection:'opaque-selection'}]}}};
+  };
+  await node.execute.call(context({...list,body_access_token:'saved-facebook-token'},send));
+  const result = await node.execute.call(context({...list,optionalFields:{body_code:'facebook-code'}},send));
+  const selected = (result[0][0].json.pages as {page_selection: string}[])[0];
+  await node.execute.call(context({
+   resource:'Messaging',operation:'completeMessengerFacebookLogin',
+   body_assistant_id:uuid,body_page_id:'123',optionalFields:{body_page_selection:selected.page_selection},
+  },send));
+  assert.deepEqual(requests,[
+   {access_token:'saved-facebook-token'},
+   {code:'facebook-code'},
+   {assistant_id:uuid,page_id:'123',page_selection:'opaque-selection'},
+  ]);
+ });
  it('registers 556 native choices and preserves saved v2 action and webhook nodes',()=>{
   assert.equal(operations.length,556);assert.equal(catalogSource.count,556);
   const choices=node.description.properties.filter(prop=>prop.name==='operation').flatMap(prop=>prop.options??[]);
