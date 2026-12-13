@@ -1,7 +1,57 @@
-## 2.23.0 — 2026-12-12
+## 2.32.0 — 2026-12-13
 
 - Add an optional inbound assignment to **Update Phone Number** and **Set a Loop phone number route**. Connect one line without moving other numbers and pass the expected current destination. Existing saved fields retain their names and types.
-- After publication, update your community node to `n8n-nodes-famulor@2.23.0`.
+- After publication, update your community node to `n8n-nodes-famulor@2.32.0`.
+
+## 2.31.0 — 2026-12-13
+
+- Enable the workspace signature separately for Gmail and Outlook. A saved reply draft has delivery status draft.
+- After publication, update your community node to `n8n-nodes-famulor@2.31.0`.
+
+## 2.30.0 — 2026-12-13
+
+- Resend signed webhooks for one completed Loop call using Run history actions.
+- After publication, update your community node to `n8n-nodes-famulor@2.30.0`.
+
+## 2.29.0 — 2026-12-13
+
+- Read and update the order of backup models for a pipeline assistant.
+- After publication, update your community node to `n8n-nodes-famulor@2.29.0`.
+
+## 2.28.0 — 2026-12-13
+
+- Pin a dashboard to the workspace Home screen when creating or updating it.
+- After publication, update your community node to `n8n-nodes-famulor@2.28.0`.
+
+## 2.27.0 — 2026-12-13
+
+- Set the recipient countries in an RCS application and check the reviewed draft before booking.
+- After publication, update your community node to `n8n-nodes-famulor@2.27.0`.
+
+## 2.26.0 — 2026-12-13
+
+- Choose a Messenger Page with a Business Login code. Existing token mappings stay available.
+- After publication, update your community node to `n8n-nodes-famulor@2.26.0`.
+
+## 2.25.0 — 2026-12-13
+
+- Set the announcement and text used during an assistant’s knowledge search.
+- After publication, update your community node to `n8n-nodes-famulor@2.25.0`.
+
+## 2.24.1 — 2026-12-13
+
+- Require an area code for local number verification. Keep the saved Prefix input optional for mobile and national numbers.
+- After publication, update your community node to `n8n-nodes-famulor@2.24.1`.
+
+## 2.24.0 — 2026-12-13
+
+- Filter voices for translation without changing the default voice list.
+- After publication, update your community node to `n8n-nodes-famulor@2.24.0`.
+
+## 2.23.0 — 2026-12-12
+
+- Read yesterday’s workspace results, hourly counts and matched credits. Preview a proposed improvement for a failed test and compare it with current and saved instructions after approval.
+- Existing actions and triggers keep their saved inputs. After publication, update your community node to `n8n-nodes-famulor@2.23.0`.
 
 ## 2.22.0 — 2026-12-12
 

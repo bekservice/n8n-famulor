@@ -86,6 +86,10 @@ function buildRequest({ operation, values, node }: { operation: ApiOperation; va
         return [field.name, normalize({ field, value, node })];
       }).filter(([, value]) => value !== undefined));
       const requestBody = { ...(extra ?? {}), ...fields };
+      if (operation.id === 'submitPhoneNumberVerification' && (requestBody.type ?? 'local') === 'local' &&
+          !(typeof requestBody.prefix === 'string' && requestBody.prefix.trim())) {
+        throw new NodeOperationError(node, 'Enter the area code for local numbers (for example, 01 for Vienna).');
+      }
       if (operation.id === 'createCarrierConnection' && requestBody.carrier === 'twilio') {
         const token = values.twilioAuthToken;
         if (typeof token === 'string' && token.trim()) {

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const specPath = process.argv[2];
-if (!specPath) throw new Error('Usage: node scripts/generate-catalog.mjs <openapi.json> [--check] [--add-operations operationId,... | --add-optional-fields operationId,... | --refresh-operations operationId,...]');
+if (!specPath) throw new Error('Usage: node scripts/generate-catalog.mjs <openapi.json> [--check] [--add-operations operationId,... | --add-optional-fields operationId,... [--fields fieldName,...] | --refresh-operations operationId,... | --update-body-field operationId.field]');
 const source = readFileSync(specPath, 'utf8');
 const spec = JSON.parse(source);
 
@@ -66,7 +66,20 @@ function bodyFields(input, operationId) {
       { ...managedToken, required: false },
     ];
   }
-  if (schema.oneOf || schema.anyOf || !schema.properties) return undefined;
+  const variants = schema.oneOf ?? schema.anyOf ?? [];
+  // If the variants only require different named inputs, keep those inputs
+  // available in the UI. The API validates which combination was sent.
+  if (!schema.properties || variants.some(variant =>
+    Object.keys(variant).length !== 1 || !Array.isArray(variant.required)
+  )) return undefined;
+  // Conditional requirements add no input fields. Composed schemas that can
+  // change the shape still use the JSON editor.
+  if (schema.allOf && !schema.allOf.every(rule =>
+    rule.if && Array.isArray(rule.then?.required) &&
+    Object.keys(rule).every(key => key === 'if' || key === 'then') &&
+    Object.keys(rule.then).every(key => key === 'required') &&
+    rule.then.required.every(name => Object.hasOwn(schema.properties, name)),
+  )) return undefined;
   return Object.entries(schema.properties).filter(([, value]) => !dereference(value).readOnly).map(([name, value]) => ({
     name, required: (schema.required ?? []).includes(name), ...field(value),
   }));
@@ -102,20 +115,37 @@ let operations = Object.entries(spec.paths).flatMap(([path, pathItem]) =>
 if (new Set(operations.map((operation) => operation.id)).size !== operations.length) throw new Error('Duplicate operationId');
 const target = fileURLToPath(new URL('../nodes/Famulor/v3/generated/catalog.ts', import.meta.url));
 let catalogSource = { url: 'https://docs.famulor.io/api-reference/openapi.json', sha256: createHash('sha256').update(source).digest('hex'), count: operations.length };
+const fieldIndex = process.argv.indexOf('--update-body-field');
 const fieldsOnly = process.argv.includes('--add-optional-fields');
 const addIndex = process.argv.indexOf(fieldsOnly ? '--add-optional-fields' : '--add-operations');
 if (addIndex !== -1) {
+  if (fieldIndex !== -1) throw new Error('Choose one scoped catalog mode');
   const requested = process.argv[addIndex + 1]?.split(',') ?? [];
   if (!requested.length || requested.some((id) => !id || id.startsWith('--')) || new Set(requested).size !== requested.length) throw new Error('Provide unique operation IDs after --add-operations');
-  const selected = requested.map((id) => {
-    const operation = operations.find((item) => item.id === id);
-    if (!operation) throw new Error(`Unknown additive operation: ${id}`);
-    return operation;
-  });
   const previous = readFileSync(target, 'utf8');
   const previousSource = JSON.parse(previous.match(/export const catalogSource = (.+);/)[1]);
   const existing = previous.split('\n').filter((line) => line.startsWith('  {')).map((line) => JSON.parse(line.trim().replace(/,$/, '')));
   if (new Set(existing.map((operation) => operation.id)).size !== existing.length) throw new Error('Duplicate operationId in existing catalog');
+  const selected = requested.map((id) => {
+    const operation = operations.find((item) => item.id === id);
+    if (!operation) throw new Error(`Unknown additive operation: ${id}`);
+    if (fieldsOnly && process.argv.includes('--fields')) {
+      const names = process.argv[process.argv.indexOf('--fields') + 1]?.split(',') ?? [];
+      const prior = existing.find((item) => item.id === id);
+      if (!prior?.body?.fields) throw new Error(`Expected existing body fields for ${id}`);
+      if (!names.length || new Set(names).size !== names.length) throw new Error('Provide unique field names after --fields');
+      const fields = names.map((name) => {
+        const field = operation.body?.fields?.find((item) => item.name === name);
+        if (!field || field.required) throw new Error(`Expected optional field ${id}.${name}`);
+        const saved = prior.body.fields.find((item) => item.name === name);
+        if (saved && JSON.stringify(saved) !== JSON.stringify(field)) throw new Error(`Cannot replace saved field ${id}.${name}`);
+        return field;
+      });
+      const additions = fields.filter((field) => !prior.body.fields.some((item) => item.name === field.name));
+      return { ...prior, body: { ...prior.body, fields: [...prior.body.fields, ...additions] } };
+    }
+    return operation;
+  });
   for (const operation of selected) {
     const prior = existing.find((item) => item.id === operation.id);
     const wasAdded = previousSource.additions?.some((entry) => entry.operationIds.includes(operation.id));
@@ -139,7 +169,7 @@ if (addIndex !== -1) {
 }
 const refreshIndex = process.argv.indexOf('--refresh-operations');
 if (refreshIndex !== -1) {
-  if (addIndex !== -1) throw new Error('Choose either additive generation or scoped refresh');
+  if (addIndex !== -1 || fieldIndex !== -1) throw new Error('Choose either additive generation or scoped refresh');
   const requested = process.argv[refreshIndex + 1]?.split(',') ?? [];
   if (!requested.length || requested.some(id=>!id||id.startsWith('--')) || new Set(requested).size!==requested.length) throw new Error('Provide unique operation IDs after --refresh-operations');
   const previous = readFileSync(target,'utf8');
@@ -159,8 +189,10 @@ if (refreshIndex !== -1) {
         // keys remain at the top level of a saved node (see properties.ts).
         const isBookingPatchRelaxation = id === 'updateBookingEventType'
           && !field.in && field.required && replacement?.required === false;
+        const acceptsLoginCode = id === 'listMessengerFacebookPages' && field.name === 'access_token' &&
+          field.required && replacement?.required === false && next.body?.fields?.some(input => input.name === 'code');
         if (!replacement || ['type', 'format'].some(key => replacement[key] !== field[key])
-          || (replacement.required !== field.required && !isBookingPatchRelaxation)) {
+          || (replacement.required !== field.required && !isBookingPatchRelaxation && !acceptsLoginCode)) {
           throw new Error(`Scoped refresh changes saved ${id} ${field.name}`);
         }
       }
@@ -172,6 +204,20 @@ if (refreshIndex !== -1) {
   const refreshes=(previousSource.refreshes??[]).map(entry=>({...entry,operationIds:entry.operationIds.filter(id=>!requested.includes(id))})).filter(entry=>entry.operationIds.length);
   refreshes.push({sha256:catalogSource.sha256,operationIds:[...requested].sort()});
   catalogSource={...previousSource,count:operations.length,refreshes};
+}
+if (fieldIndex !== -1) {
+  const name = process.argv[fieldIndex + 1] ?? '';
+  const [id, fieldName, extra] = name.split('.');
+  const previous = readFileSync(target, 'utf8');
+  const previousSource = JSON.parse(previous.match(/export const catalogSource = (.+);/)[1]);
+  const existing = previous.split('\n').filter((line) => line.startsWith('  {')).map((line) => JSON.parse(line.trim().replace(/,$/, '')));
+  const fields = existing.find((operation) => operation.id === id)?.body?.fields;
+  const index = fields?.findIndex((field) => field.name === fieldName) ?? -1;
+  const replacement = operations.find((operation) => operation.id === id)?.body?.fields?.find((field) => field.name === fieldName);
+  if (extra !== undefined || index < 0 || !replacement) throw new Error('Select a body field present in both catalogs');
+  fields[index] = replacement;
+  operations = existing;
+  catalogSource = { ...previousSource, fieldUpdates: { ...previousSource.fieldUpdates, [name]: catalogSource.sha256 } };
 }
 const output = `import type { ApiOperation } from '../types';\n\nexport const catalogSource = ${JSON.stringify(catalogSource)};\n\nexport const operations: ApiOperation[] = [\n${operations.map((operation) => `  ${JSON.stringify(operation)},`).join('\n')}\n];\n`;
 if (process.argv.includes('--check')) {

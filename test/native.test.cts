@@ -31,7 +31,7 @@ function context(params:Record<string,unknown>,send:(options:IHttpRequestOptions
 // the top level and a new node can omit it without changing the request body.
 function assertSavedRequiredness(operation: typeof operations[number], before: ApiField, after: ApiField) {
  const name = `${before.in ?? 'body'}_${before.name}`;
- if (operation.id === 'updateBookingEventType' && before.required && !after.required && isLegacyTopLevelField(operation, name)) {
+ if (isLegacyTopLevelField(operation, name) && before.required && !after.required) {
   const property = operationProperties(operation).find(option => option.name === name);
   assert.ok(property);
   assert.equal(property.default, '');
@@ -41,6 +41,35 @@ function assertSavedRequiredness(operation: typeof operations[number], before: A
 }
 
 describe('native API actions',()=>{
+ it('preserves both hours of a clock change in the workspace briefing', async () => {
+  const hourly = ['2026-10-25T00:00:00.000Z', '2026-10-25T01:00:00.000Z'].map((start_at, conversations) => (
+   { start_at, conversations, bookings: 0, leads: 0, callbacks: 0 }
+  ));
+  const data = { day: '2026-10-25', timezone: 'Europe/Berlin', hourly, conversations: 1 };
+  const result = await node.execute.call(context(
+   { resource: 'Dashboards', operation: 'getWorkspaceBriefing' },
+   async () => ({ statusCode: 200, body: { data } }),
+  ));
+  assert.deepEqual(result[0][0].json, data);
+ });
+ it('previews without a confirmation and forwards only the approved comparison on retry', async () => {
+  const calls: IHttpRequestOptions[] = [];
+  const send = async (request: IHttpRequestOptions) => {
+   calls.push(request);
+   return { statusCode: 200, body: { data: {} } };
+  };
+  await node.execute.call(context({ resource: 'Dashboards', operation: 'getWorkspaceBriefing' }, send));
+  const preview = { resource: 'Simulations', operation: 'compareAssistantTest', path_id: uuid, path_testId: uuid, optionalFields: { body_version_id: uuid } };
+  await node.execute.call(context(preview, send));
+  const approved = { ...preview, optionalFields: { ...preview.optionalFields, body_confirmation_id: 'a'.repeat(64) } };
+  await node.execute.call(context(approved, send));
+  await node.execute.call(context(approved, send));
+  assert.equal(new URL(calls[0].url).pathname, '/api/v1/workspace/briefing');
+  assert.equal(new URL(calls[1].url).pathname, '/api/v1/assistants/'+uuid+'/tests/'+uuid+'/compare');
+  assert.deepEqual(calls[1].body,{ version_id:uuid });
+  assert.deepEqual(calls[2].body,{ version_id:uuid, confirmation_id:'a'.repeat(64) });
+  assert.deepEqual(calls[3].body,calls[2].body);
+ });
  it('reads a Loop estimate and preserves the same approved request ID, zero generation and scope on retry', async () => {
   const params = { resource: 'Famulor Loop', path_id: uuid, optionalFields: { query_scope: 'workspace' } };
   const requestId = '00000000-0000-4000-8000-000000000002';
@@ -414,11 +443,66 @@ describe('native API actions',()=>{
    for(const field of fields.filter(field=>field.required))assert.ok(saved.fields.some(old=>old.name===field.name&&old.in===field.in&&old.required),`${saved.id}: added required ${field.name}`);
   }
  });
- it('registers 554 native choices and preserves saved v2 action and webhook nodes',()=>{
-  assert.equal(operations.length,554);assert.equal(catalogSource.count,554);
+ it('keeps the saved verification Prefix and requires it only for local numbers',async()=>{
+  const operation=operations.find(op=>op.id==='submitPhoneNumberVerification')!;
+  const props=operationProperties(operation);
+  assert.equal(props.find(prop=>prop.name==='body_prefix')?.required,undefined);
+  assert.ok(props.some(prop=>prop.name==='body_country'));
+  assert.ok(!props.some(prop=>prop.name==='body'));
+  const run=async(type:string|undefined,prefix:string|undefined)=>{
+   const saved:INodeParameters={resource:operation.tag,operation:operation.id,body_country:'AT',
+    body_email:'qa@example.com',
+    optionalFields:{body_address:'{"city":"Vienna"}',...(type?{body_type:type}:{})},...(prefix===undefined?{}:{body_prefix:prefix})};
+   const defaults=NodeHelpers.getNodeParameters(node.description.properties,saved,true,false,{typeVersion:3},node.description)!;
+   const requests:IHttpRequestOptions[]=[];
+   await node.execute.call(context(defaults,async req=>{requests.push(req);return {statusCode:201,body:{data:{id:uuid}}};}));
+   const body=requests[0].body as Record<string,unknown>;
+   assert.deepEqual(body.address,{city:'Vienna'});
+   return body;
+  };
+  assert.equal((await run(undefined,'01')).prefix,'01');
+  assert.equal((await run('local','+431')).prefix,'+431');
+  for(const type of ['mobile','national']){
+   const body=await run(type,undefined);
+   assert.equal(body.type,type);
+   assert.ok(!Object.hasOwn(body,'prefix'));
+   assert.equal((await run(type,'+43664')).prefix,'+43664');
+  }
+  await assert.rejects(run(undefined,undefined),/area code/);
+  await assert.rejects(run('local',' '),/area code/);
+ });
+ it('keeps saved Messenger token inputs and supports the Business Login Page selection',async()=>{
+  const list = {resource:'Messaging',operation:'listMessengerFacebookPages'};
+  const requests: unknown[] = [];
+  const send = async (req: IHttpRequestOptions) => {
+   requests.push(req.body);
+   return {statusCode:200,body:{data:{pages:[{id:'123',name:'Support',page_selection:'opaque-selection'}]}}};
+  };
+  await node.execute.call(context({...list,body_access_token:'saved-facebook-token'},send));
+  const result = await node.execute.call(context({...list,optionalFields:{body_code:'facebook-code'}},send));
+  const selected = (result[0][0].json.pages as {page_selection: string}[])[0];
+  await node.execute.call(context({
+   resource:'Messaging',operation:'completeMessengerFacebookLogin',
+   body_assistant_id:uuid,body_page_id:'123',optionalFields:{body_page_selection:selected.page_selection},
+  },send));
+  assert.deepEqual(requests,[
+   {access_token:'saved-facebook-token'},
+   {code:'facebook-code'},
+   {assistant_id:uuid,page_id:'123',page_selection:'opaque-selection'},
+  ]);
+ });
+ it('offers the dashboard pin option on create and update',()=>{
+  for(const id of ['createDashboard','updateDashboard']){
+   const action=operations.find(operation=>operation.id===id);assert.ok(action,id);
+   const field=action.body?.fields?.find(item=>item.name==='pinned');assert.ok(field,id+': pinned');
+   assert.equal(field.type,'boolean');assert.equal(field.required,false);
+  }
+ });
+ it('registers 558 native choices and preserves saved v2 action and webhook nodes',()=>{
+  assert.equal(operations.length,558);assert.equal(catalogSource.count,558);
   const choices=node.description.properties.filter(prop=>prop.name==='operation').flatMap(prop=>prop.options??[]);
-  assert.equal(choices.length,554);
-  assert.equal(new Set(operations.map(operation=>operation.id )).size,554);
+  assert.equal(choices.length,558);
+  assert.equal(new Set(operations.map(operation=>operation.id )).size,558);
   assert.equal(new Famulor().getNodeType(2).description.version,2);
   assert.equal(new Famulor().getNodeType().description.version,3);
   assert.equal(new FamulorTrigger().getNodeType(2).description.version,2);
@@ -436,6 +520,7 @@ describe('native API actions',()=>{
   const required:Record<string,unknown>={resource:operation.tag,operation:operation.id};
   for(const field of operation.parameters.filter(field=>field.required))required[`${field.in}_${field.name}`]=sample(field);
   for(const field of operation.body?.fields?.filter(field=>field.required)??[])required[`body_${field.name}`]=sample(field);
+  if(operation.id==='submitPhoneNumberVerification')required.body_prefix='01';
   if(operation.body?.required&&!operation.body.fields)required.body={};
   const defaults=NodeHelpers.getNodeParameters(node.description.properties,required as INodeParameters,true,false,{typeVersion:3},node.description)!;
   assert.deepEqual(defaults.optionalFields??{},{});
@@ -448,7 +533,7 @@ describe('native API actions',()=>{
   assert.equal(new URL(req.url).origin,'https://app.famulor.io');
   assert.equal(new URL(req.url).pathname,'/api/v1'+operation.path.replace(/\{([^}]+)\}/g,(_,key:string)=>encodeURIComponent(String(required[`path_${key}`]))));
   if(operation.body?.fields){
-   const expected=Object.fromEntries(operation.body.fields.filter(field=>field.required).map(field=>[field.name,required[`body_${field.name}`]]));
+   const expected=Object.fromEntries(operation.body.fields.filter(field=>Object.hasOwn(required,`body_${field.name}`)).map(field=>[field.name,required[`body_${field.name}`]]));
    assert.deepEqual(req.body,operation.body.required||Object.keys(expected).length?expected:undefined);
   }
   assert.deepEqual(result[0][0].pairedItem,{item:0});
@@ -575,12 +660,39 @@ describe('SMS with optional RCS',()=>{
  });
  it('resolves company names and SMS connection selections through their real list envelopes',async()=>{
   const sender=resources.find(resource=>resource.path==='/sms/rcs/senders')!;
+  const data={senders:[{id:uuid,profile:{name:'Example'},countries:['DE','AT']}],countries:['DE','AT'],default_country:'AT',pending_countries:['US']};
   const ctx=context({},async request=>{
-   assert.match(request.url,/\/sms\/rcs\/senders$/);return {statusCode:200,body:{data:{senders:[{id:uuid,profile:{name:'Example'}}]}}};
+   assert.match(request.url,/\/sms\/rcs\/senders$/);return {statusCode:200,body:{data}};
   }) as unknown as ILoadOptionsFunctions;
   assert.deepEqual(await resourceOptions({context:ctx,resource:sender}),{options:[{label:`Example (${uuid})`,value:uuid}]});
+  const list=await node.execute.call(context({resource:'SMS',operation:'listSmsRcsSenders'},async request=>{
+   assert.equal(request.method,'GET');assert.match(request.url,/\/sms\/rcs\/senders$/);return {statusCode:200,body:{data}};
+  }));
+  assert.deepEqual(list[0][0].json,data);
   const send=operations.find(operation=>operation.id==='sendSmsFromConnector')!;
   assert.equal(resourceFor({operation:send,field:send.parameters[0]})?.path,'/messaging-connectors');
+ });
+ it('keeps saved draft and booking mappings and passes new optional RCS country and review inputs',async()=>{
+  const senderPath=`/sms/rcs/senders/${uuid}`;
+  const profile={name:'Example'};
+  const updatedAt='2026-11-06T10:00:00Z';
+  const cases=[
+   {operation:'createSmsRcsSender',method:'POST',path:'/sms/rcs/senders',inputs:{body_profile:JSON.stringify(profile),optionalFields:{body_countries:'["DE"]'}},body:{profile,countries:['DE']}},
+   {operation:'updateSmsRcsSender',method:'PATCH',path:senderPath,inputs:{path_id:uuid,body_profile:JSON.stringify(profile),body_details:'{}',optionalFields:{body_countries:'["DE","AT"]'}},body:{profile,details:{},countries:['DE','AT']}},
+   {operation:'updateSmsRcsSender',method:'PATCH',path:senderPath,inputs:{path_id:uuid,body_profile:JSON.stringify(profile),body_details:'{}'},body:{profile,details:{}}},
+   {operation:'submitSmsRcsSender',method:'POST',path:`${senderPath}/submit`,inputs:{path_id:uuid,body_confirmed_setup_credits:500},body:{confirmed_setup_credits:500}},
+   {operation:'submitSmsRcsSender',method:'POST',path:`${senderPath}/submit`,inputs:{path_id:uuid,body_confirmed_setup_credits:500,optionalFields:{body_expected_updated_at:updatedAt}},body:{confirmed_setup_credits:500,expected_updated_at:updatedAt}},
+  ];
+  for(const {operation,method,path,inputs,body} of cases){
+   const requests:IHttpRequestOptions[]=[];
+   await node.execute.call(context({resource:'SMS',operation,...inputs},async request=>{
+    requests.push(request);return {statusCode:200,body:{data:{id:uuid}}};
+   }));
+   assert.equal(requests.length,1);
+   assert.equal(requests[0].method,method);
+   assert.equal(requests[0].url,`https://app.famulor.io/api/v1${path}`);
+   assert.deepEqual(requests[0].body,body);
+  }
  });
 });
 
@@ -616,4 +728,31 @@ describe('Campaign Dialer actions',()=>{
   assert.equal(url.pathname,`/api/v1/campaigns/${uuid}/analytics`);assert.equal(url.searchParams.get('from'),'2026-11-01');assert.equal(url.searchParams.get('to'),'2026-11-08');
   assert.equal(requests[0].body,undefined);
  });
+});
+
+it('can enable and disable the Gmail or Outlook workspace signature independently', async () => {
+ const requests:IHttpRequestOptions[]=[];
+ for(const choice of [true,false]) {
+  await node.execute.call(context({resource:'Messaging',operation:'updateMessagingConnector',path_id:uuid,optionalFields:{body_use_workspace_signature:choice}},async request=>{
+   requests.push(request);
+   return {statusCode:200,body:{data:{id:uuid}}};
+  }));
+ }
+ assert.deepEqual(requests.map(request=>request.body),[{use_workspace_signature:true},{use_workspace_signature:false}]);
+});
+
+it('preserves the inbound assignment and its expected destination on number and Loop updates', async () => {
+ const requests:IHttpRequestOptions[]=[];
+ const assignment={assistant_id:uuid,expected_target:null};
+ for (const [resource,operation] of [['Phone Numbers','updatePhoneNumber'],['Famulor Loop','setLoopNumberRoute']]) {
+  const values=operation==='setLoopNumberRoute'?{body_target_type:'assistant',body_target_id:uuid}:{};
+  await node.execute.call(context({resource,operation,path_id:uuid,...values,optionalFields:{body_inbound_assignment:JSON.stringify(assignment)}},async request=>{
+   requests.push(request);
+   return {statusCode:200,body:{data:{id:uuid}}};
+  }));
+ }
+ assert.deepEqual(requests.map(request=>request.body),[
+  {inbound_assignment:assignment},
+  {target_type:'assistant',target_id:uuid,inbound_assignment:assignment},
+ ]);
 });

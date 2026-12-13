@@ -1,8 +1,14 @@
 # Famulor for n8n
 
-Official community package for the [Famulor workspace API](https://docs.famulor.io/api-reference/introduction): **554 native actions**, **32 polling events** and **six signed webhook events**.
+Official community package for the [Famulor workspace API](https://docs.famulor.io/api-reference/introduction): **556 native actions**, **32 polling events** and **six signed webhook events**.
 
 Package: `n8n-nodes-famulor` · Maintained by **BEK Service GmbH (@bekservice)** · [Famulor](https://app.famulor.io) · [Integration guide](https://docs.famulor.io/automations/n8n)
+
+## Review yesterday and test an improvement
+
+Use **Get workspace briefing** for confirmed outcomes and matched credits. With **Compare assistant instructions**, leave the confirmation ID empty for a free preview. Show the instruction and maximum credits to the workspace administrator. Run a second node with the same test and optional saved version plus the confirmation ID only after approval. Reuse the same ID for retries. The comparison runs chat simulations and leaves live instructions unchanged.
+
+## Check a local number address
 
 For a local number in Germany, Austria or Switzerland, choose **Phone Numbers → Check a local number address**. Keep the postal code as text. Use the suggested towns and area codes as guidance and confirm the address against the customer's document. Omit the street unless the customer authorizes a Swiss register lookup. That lookup sends only the street, house number and postal code to the Swiss federal address service.
 
@@ -131,11 +137,13 @@ node scripts/generate-catalog.mjs path/to/openapi.json --add-operations newOpera
 
 Replace `newOperationId` with an operation not already in this catalog, and omit `--check` to add it. Additive mode rejects unknown or duplicate IDs and any replacement of an existing operation. Metadata keeps the original full-catalog SHA and records the source SHA plus operation IDs for each additive selection; it does not claim the entire latest specification was imported. The generator also retains `--add-optional-fields` for adding only optional inputs to an existing operation, and `--refresh-operations` for a reviewed scoped refresh that preserves saved routes, field names, types and requiredness. These scoped modes preserve unrelated operation descriptors.
 
-Tests protect all 501 upstream 2.5.0 and 510 saved 2.8.0 operation inputs and execute all 554 registered native choices with actual n8n builder defaults, every polling event's baseline/emission/deduplication path, all signed webhook event choices, selectors, pagination failures, optional-input behavior and saved-node version routing against mocked HTTP. These tests do not start real calls, send messages, purchase resources or alter customer workspaces.
+Tests protect all 501 upstream 2.5.0 and 510 saved 2.8.0 operation inputs and execute all 556 registered native choices with actual n8n builder defaults, every polling event's baseline/emission/deduplication path, all signed webhook event choices, selectors, pagination failures, optional-input behavior and saved-node version routing against mocked HTTP. These tests do not start real calls, send messages, purchase resources or alter customer workspaces.
 
 Release by pushing the reviewed commit and a matching version tag. The existing **Publish** GitHub Actions workflow installs the lockfile, builds, lints, tests, and publishes the package with npm provenance. npm publication and n8n Creator Portal verification are separate outcomes.
 
 The linter uses the unmodified official `@n8n/node-cli` strict configuration. The official scanner checks both shipped source and compiled output before publication. The CommonJS test harness uses `.cts` files and is compiled/executed separately; it is not part of the Cloud node runtime. Build scripts invoke the package’s pinned TypeScript compiler directly so scanner tooling cannot replace it through a conflicting `tsc` binary.
+
+To add specific optional fields to existing actions, run the generator with `--add-optional-fields updateAssistant,replaceAssistant --fields knowledge_search_announcement_enabled,knowledge_search_announcement_text`. Run it again with `--check` to verify the generated catalog.
 
 ## Campaign launch and analytics
 
@@ -144,3 +152,5 @@ Use **Campaigns → Launch a campaign** to start a draft campaign now or at a la
 ## SMS with optional RCS
 
 Version 2.6.0 adds company sender drafts, brand image uploads, verification status and sending from an SMS connection. Old Send SMS nodes retain their required number and all saved field keys. Optional delivery mode inherits the stored SMS connection policy when omitted. Rich RCS content with SMS fallback requires an explicit text alternative. Sender approval, activation and recipient consent must be in place before sending. SMS conversation events include RCS within the existing SMS channel. After publication, update `n8n-nodes-famulor@2.6.0`; npm availability and Creator Portal approval are separate.
+
+In 2.27.0, List company senders for SMS and RCS reports the available recipient countries, the workspace suggestion and countries pending setup. Set one or more available codes in the optional Countries field when drafting or updating an application. Book company sender setup accepts the reviewed draft’s update time to guard against concurrent edits. Update to `n8n-nodes-famulor@2.27.0` after publication. npm availability and Creator Portal approval are separate.
