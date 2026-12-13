@@ -498,11 +498,11 @@ describe('native API actions',()=>{
    assert.equal(field.type,'boolean');assert.equal(field.required,false);
   }
  });
- it('registers 558 native choices and preserves saved v2 action and webhook nodes',()=>{
-  assert.equal(operations.length,558);assert.equal(catalogSource.count,558);
+ it('registers 561 native choices and preserves saved v2 action and webhook nodes',()=>{
+  assert.equal(operations.length,561);assert.equal(catalogSource.count,561);
   const choices=node.description.properties.filter(prop=>prop.name==='operation').flatMap(prop=>prop.options??[]);
-  assert.equal(choices.length,558);
-  assert.equal(new Set(operations.map(operation=>operation.id )).size,558);
+  assert.equal(choices.length,561);
+  assert.equal(new Set(operations.map(operation=>operation.id )).size,561);
   assert.equal(new Famulor().getNodeType(2).description.version,2);
   assert.equal(new Famulor().getNodeType().description.version,3);
   assert.equal(new FamulorTrigger().getNodeType(2).description.version,2);
@@ -754,5 +754,20 @@ it('preserves the inbound assignment and its expected destination on number and 
  assert.deepEqual(requests.map(request=>request.body),[
   {inbound_assignment:assignment},
   {target_type:'assistant',target_id:uuid,inbound_assignment:assignment},
+ ]);
+});
+
+it('checks Milian suggestions without writing and sends an explicit workspace opt-out', async () => {
+ const requests:IHttpRequestOptions[]=[];
+ for(const operation of ['getMilianAutopilot','getMilianSuggestion','updateMilianAutopilot']) {
+  await node.execute.call(context({resource:'Milian',operation,body_enabled:false},async request=>{
+   requests.push(request);
+   return {statusCode:200,body:{data:operation==='getMilianSuggestion'?{suggestion:null}:{enabled:false}}};
+  }));
+ }
+ assert.deepEqual(requests.map(({method,url,body})=>[method,new URL(url).pathname,body]),[
+  ['GET','/api/v1/settings/milian-autopilot',undefined],
+  ['GET','/api/v1/milian/suggestion',undefined],
+  ['PATCH','/api/v1/settings/milian-autopilot',{enabled:false}],
  ]);
 });

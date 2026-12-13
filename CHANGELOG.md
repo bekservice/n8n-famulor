@@ -1,7 +1,12 @@
-## 2.33.0 — 2026-12-13
+## 2.34.0 — 2026-12-13
 
 - Start a workflow when a call, email, chat or Loop call enters the open Inbox with the new Famulor Polling Trigger event New Inbox Entry. It fires again when a solved entry returns to the Inbox. Switch the Inbox on under Settings → Data → Triage first. Entries already in the Inbox when you activate the workflow are skipped.
-- After publication, update your community node to `n8n-nodes-famulor@2.33.0`.
+- After publication, update your community node to `n8n-nodes-famulor@2.34.0`.
+
+## 2.33.0 — 2026-12-13
+
+- Add three Milian actions to version 3. Read the workspace setting, turn Milian Autopilot on or off, or check for a suggestion about recent calls and automations. Reading a suggestion never starts a call or sends a message.
+- Saved operations, field names, polling events and webhooks stay compatible. After publication, update your community node to `n8n-nodes-famulor@2.33.0`.
 
 ## 2.32.0 — 2026-12-13
 
