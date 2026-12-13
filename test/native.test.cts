@@ -740,3 +740,19 @@ it('can enable and disable the Gmail or Outlook workspace signature independentl
  }
  assert.deepEqual(requests.map(request=>request.body),[{use_workspace_signature:true},{use_workspace_signature:false}]);
 });
+
+it('preserves the inbound assignment and its expected destination on number and Loop updates', async () => {
+ const requests:IHttpRequestOptions[]=[];
+ const assignment={assistant_id:uuid,expected_target:null};
+ for (const [resource,operation] of [['Phone Numbers','updatePhoneNumber'],['Famulor Loop','setLoopNumberRoute']]) {
+  const values=operation==='setLoopNumberRoute'?{body_target_type:'assistant',body_target_id:uuid}:{};
+  await node.execute.call(context({resource,operation,path_id:uuid,...values,optionalFields:{body_inbound_assignment:JSON.stringify(assignment)}},async request=>{
+   requests.push(request);
+   return {statusCode:200,body:{data:{id:uuid}}};
+  }));
+ }
+ assert.deepEqual(requests.map(request=>request.body),[
+  {inbound_assignment:assignment},
+  {target_type:'assistant',target_id:uuid,inbound_assignment:assignment},
+ ]);
+});
