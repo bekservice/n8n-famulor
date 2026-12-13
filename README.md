@@ -25,6 +25,16 @@ The [workflow templates](templates/README.md) cover a daily booking agenda in Sl
 
 Minimum Node.js is 20.15. The package is compiled and checked against current `n8n-workflow` types and retains the saved version-2 nodes. Classic `.de` keys and `/api/user/*` endpoints are unsupported.
 
+## Booking locations
+
+In **Bookings**, add **Locations** to a new or existing event type, for example
+`[{"type":"address","value":"16 Park Road"},{"type":"phone","value":""}]`.
+The first location is the default. Enable **Ask Location** if your assistant
+should ask the guest to choose. Leaving it off keeps assistant bookings at
+the default. In **Create Booking**, send the exact location ID from the slot
+requirements. Leave **Location** blank to use the default. A call to a guest
+requires their phone number and a video meeting needs their email.
+
 ## Native actions
 
 Every operation in the pinned public OpenAPI contract has a native **Resource → Operation** choice and its own input fields. There is no custom-request or operation-JSON step to construct first. Actions cover:

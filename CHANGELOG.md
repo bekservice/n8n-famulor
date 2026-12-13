@@ -1,3 +1,9 @@
+## 2.33.0 — 2026-12-13
+
+- Choose a location in **Create Booking**. Leaving it blank still books the default.
+- In **Create Booking Event Type** and **Update Booking Event Type**, send the ordered list of locations and decide whether an assistant asks for a choice. Existing workflows keep their saved inputs.
+- After publication, update the community node to `n8n-nodes-famulor@2.33.0`.
+
 ## 2.32.0 — 2026-12-13
 
 - Add an optional inbound assignment to **Update Phone Number** and **Set a Loop phone number route**. Connect one line without moving other numbers and pass the expected current destination. Existing saved fields retain their names and types.
