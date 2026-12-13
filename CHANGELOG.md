@@ -1,3 +1,8 @@
+## 2.28.0 — 2026-12-13
+
+- Pin a dashboard to the workspace Home screen when creating or updating it.
+- After publication, update your community node to `n8n-nodes-famulor@2.28.0`.
+
 ## 2.27.0 — 2026-12-13
 
 - Set the recipient countries in an RCS application and check the reviewed draft before booking.

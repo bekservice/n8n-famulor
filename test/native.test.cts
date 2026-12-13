@@ -491,6 +491,13 @@ describe('native API actions',()=>{
    {assistant_id:uuid,page_id:'123',page_selection:'opaque-selection'},
   ]);
  });
+ it('offers the dashboard pin option on create and update',()=>{
+  for(const id of ['createDashboard','updateDashboard']){
+   const action=operations.find(operation=>operation.id===id);assert.ok(action,id);
+   const field=action.body?.fields?.find(item=>item.name==='pinned');assert.ok(field,id+': pinned');
+   assert.equal(field.type,'boolean');assert.equal(field.required,false);
+  }
+ });
  it('registers 556 native choices and preserves saved v2 action and webhook nodes',()=>{
   assert.equal(operations.length,556);assert.equal(catalogSource.count,556);
   const choices=node.description.properties.filter(prop=>prop.name==='operation').flatMap(prop=>prop.options??[]);
