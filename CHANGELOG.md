@@ -1,3 +1,8 @@
+## 2.24.1 — 2026-12-13
+
+- Require an area code for local number verification. Keep the saved Prefix input optional for mobile and national numbers.
+- After publication, update your community node to `n8n-nodes-famulor@2.24.1`.
+
 ## 2.24.0 — 2026-12-13
 
 - Filter voices for translation without changing the default voice list.
