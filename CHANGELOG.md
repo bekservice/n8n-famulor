@@ -1,3 +1,8 @@
+## 2.29.0 — 2026-12-13
+
+- Read and update the order of backup models for a pipeline assistant.
+- After publication, update your community node to `n8n-nodes-famulor@2.29.0`.
+
 ## 2.28.0 — 2026-12-13
 
 - Pin a dashboard to the workspace Home screen when creating or updating it.
