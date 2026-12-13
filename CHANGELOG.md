@@ -1,3 +1,8 @@
+## 2.33.0 — 2026-12-13
+
+- Add three Milian actions to version 3. Read the workspace setting, turn Milian Autopilot on or off, or check for a suggestion about recent calls and automations. Reading a suggestion never starts a call or sends a message.
+- Saved operations, field names, polling events and webhooks stay compatible. After publication, update your community node to `n8n-nodes-famulor@2.33.0`.
+
 ## 2.32.0 — 2026-12-13
 
 - Add an optional inbound assignment to **Update Phone Number** and **Set a Loop phone number route**. Connect one line without moving other numbers and pass the expected current destination. Existing saved fields retain their names and types.
