@@ -1,3 +1,8 @@
+## 2.32.0 — 2026-12-13
+
+- Add an optional inbound assignment to **Update Phone Number** and **Set a Loop phone number route**. Connect one line without moving other numbers and pass the expected current destination. Existing saved fields retain their names and types.
+- After publication, update your community node to `n8n-nodes-famulor@2.32.0`.
+
 ## 2.31.0 — 2026-12-13
 
 - Enable the workspace signature separately for Gmail and Outlook. A saved reply draft has delivery status draft.
