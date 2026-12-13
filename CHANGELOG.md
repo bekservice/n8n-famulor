@@ -1,6 +1,7 @@
 ## 2.34.0 — 2026-12-13
 
 - Start a workflow when a call, email, chat or Loop call enters the open Inbox with the new Famulor Polling Trigger event New Inbox Entry. It fires again when a solved entry returns to the Inbox. Switch the Inbox on under Settings → Data → Triage first. Entries already in the Inbox when you activate the workflow are skipped.
+- Work the Inbox from a workflow with nine History actions. **List the Inbox**, read or change an entry's triage (status, priority, assignee, due date), and **Add an internal note**. A note that mentions @Milian with `ask_milian` hands its task to Milian, which answers in the notes. Create, read, change and delete Inbox tasks, for example a callback with a due date. **Update Inbox statuses** also takes tasks.
 - After publication, update your community node to `n8n-nodes-famulor@2.34.0`.
 
 ## 2.33.0 — 2026-12-13
