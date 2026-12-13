@@ -498,11 +498,11 @@ describe('native API actions',()=>{
    assert.equal(field.type,'boolean');assert.equal(field.required,false);
   }
  });
- it('registers 556 native choices and preserves saved v2 action and webhook nodes',()=>{
-  assert.equal(operations.length,556);assert.equal(catalogSource.count,556);
+ it('registers 558 native choices and preserves saved v2 action and webhook nodes',()=>{
+  assert.equal(operations.length,558);assert.equal(catalogSource.count,558);
   const choices=node.description.properties.filter(prop=>prop.name==='operation').flatMap(prop=>prop.options??[]);
-  assert.equal(choices.length,556);
-  assert.equal(new Set(operations.map(operation=>operation.id )).size,556);
+  assert.equal(choices.length,558);
+  assert.equal(new Set(operations.map(operation=>operation.id )).size,558);
   assert.equal(new Famulor().getNodeType(2).description.version,2);
   assert.equal(new Famulor().getNodeType().description.version,3);
   assert.equal(new FamulorTrigger().getNodeType(2).description.version,2);
