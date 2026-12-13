@@ -215,6 +215,30 @@ describe('native API actions',()=>{
   })), /managed_token/);
  });
 
+ it('passes optional booking locations, including a deliberate false assistant choice and saved unmodified bookings', async () => {
+  const calls: IHttpRequestOptions[] = [];
+  const send = async (request: IHttpRequestOptions) => {
+   calls.push(request);
+   return { statusCode: 200, body: { data: { id: uuid } } };
+  };
+  const locations = [{ type: 'address', value: '16 Park Road' }, { type: 'phone', value: '' }];
+  for (const ask of [true, false]) {
+   await node.execute.call(context({
+    resource: 'Bookings', operation: 'updateBookingEventType', path_id: uuid,
+    optionalFields: { body_locations: JSON.stringify(locations), body_ask_location: ask },
+   }, send));
+   assert.deepEqual(calls.at(-1)!.body, { locations, ask_location: ask });
+  }
+  for (const location of ['address', undefined]) {
+   const booking = { event_type_id: uuid, name: 'Test Guest', start: '2027-01-11T09:00:00Z' };
+   await node.execute.call(context({
+    resource: 'Bookings', operation: 'createBooking',
+    body_event_type_id: uuid, body_name: booking.name, body_start: booking.start,
+    ...(location ? { optionalFields: { body_location: location } } : {}),
+   }, send));
+   assert.deepEqual(calls.at(-1)!.body, { ...booking, ...(location ? { location } : {}) });
+  }
+ });
  it('discovers booking holidays and sends policy-only updates without losing saved inputs', async () => {
   const path = 'https://app.famulor.io/api/v1';
   const calls: IHttpRequestOptions[] = [];
