@@ -1,3 +1,8 @@
+## 2.23.0 — 2026-12-12
+
+- Read yesterday’s workspace results, hourly counts and matched credits. Preview a proposed improvement for a failed test and compare it with current and saved instructions after approval.
+- Existing actions and triggers keep their saved inputs. After publication, update your community node to `n8n-nodes-famulor@2.23.0`.
+
 ## 2.22.0 — 2026-12-12
 
 - Check a local number address in Germany, Austria or Switzerland before submitting a verification. Towns and area codes are suggestions. Swiss street lookup requires explicit permission.
