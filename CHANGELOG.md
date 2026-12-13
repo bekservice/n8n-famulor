@@ -1,3 +1,8 @@
+## 2.30.0 — 2026-12-13
+
+- Resend signed webhooks for one completed Loop call using Run history actions.
+- After publication, update your community node to `n8n-nodes-famulor@2.30.0`.
+
 ## 2.29.0 — 2026-12-13
 
 - Read and update the order of backup models for a pipeline assistant.
