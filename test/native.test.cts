@@ -31,7 +31,7 @@ function context(params:Record<string,unknown>,send:(options:IHttpRequestOptions
 // the top level and a new node can omit it without changing the request body.
 function assertSavedRequiredness(operation: typeof operations[number], before: ApiField, after: ApiField) {
  const name = `${before.in ?? 'body'}_${before.name}`;
- if (operation.id === 'updateBookingEventType' && before.required && !after.required && isLegacyTopLevelField(operation, name)) {
+ if (isLegacyTopLevelField(operation, name) && before.required && !after.required) {
   const property = operationProperties(operation).find(option => option.name === name);
   assert.ok(property);
   assert.equal(property.default, '');
@@ -443,6 +443,34 @@ describe('native API actions',()=>{
    for(const field of fields.filter(field=>field.required))assert.ok(saved.fields.some(old=>old.name===field.name&&old.in===field.in&&old.required),`${saved.id}: added required ${field.name}`);
   }
  });
+ it('keeps the saved verification Prefix and requires it only for local numbers',async()=>{
+  const operation=operations.find(op=>op.id==='submitPhoneNumberVerification')!;
+  const props=operationProperties(operation);
+  assert.equal(props.find(prop=>prop.name==='body_prefix')?.required,undefined);
+  assert.ok(props.some(prop=>prop.name==='body_country'));
+  assert.ok(!props.some(prop=>prop.name==='body'));
+  const run=async(type:string|undefined,prefix:string|undefined)=>{
+   const saved:INodeParameters={resource:operation.tag,operation:operation.id,body_country:'AT',
+    body_email:'qa@example.com',
+    optionalFields:{body_address:'{"city":"Vienna"}',...(type?{body_type:type}:{})},...(prefix===undefined?{}:{body_prefix:prefix})};
+   const defaults=NodeHelpers.getNodeParameters(node.description.properties,saved,true,false,{typeVersion:3},node.description)!;
+   const requests:IHttpRequestOptions[]=[];
+   await node.execute.call(context(defaults,async req=>{requests.push(req);return {statusCode:201,body:{data:{id:uuid}}};}));
+   const body=requests[0].body as Record<string,unknown>;
+   assert.deepEqual(body.address,{city:'Vienna'});
+   return body;
+  };
+  assert.equal((await run(undefined,'01')).prefix,'01');
+  assert.equal((await run('local','+431')).prefix,'+431');
+  for(const type of ['mobile','national']){
+   const body=await run(type,undefined);
+   assert.equal(body.type,type);
+   assert.ok(!Object.hasOwn(body,'prefix'));
+   assert.equal((await run(type,'+43664')).prefix,'+43664');
+  }
+  await assert.rejects(run(undefined,undefined),/area code/);
+  await assert.rejects(run('local',' '),/area code/);
+ });
  it('registers 556 native choices and preserves saved v2 action and webhook nodes',()=>{
   assert.equal(operations.length,556);assert.equal(catalogSource.count,556);
   const choices=node.description.properties.filter(prop=>prop.name==='operation').flatMap(prop=>prop.options??[]);
@@ -465,6 +493,7 @@ describe('native API actions',()=>{
   const required:Record<string,unknown>={resource:operation.tag,operation:operation.id};
   for(const field of operation.parameters.filter(field=>field.required))required[`${field.in}_${field.name}`]=sample(field);
   for(const field of operation.body?.fields?.filter(field=>field.required)??[])required[`body_${field.name}`]=sample(field);
+  if(operation.id==='submitPhoneNumberVerification')required.body_prefix='01';
   if(operation.body?.required&&!operation.body.fields)required.body={};
   const defaults=NodeHelpers.getNodeParameters(node.description.properties,required as INodeParameters,true,false,{typeVersion:3},node.description)!;
   assert.deepEqual(defaults.optionalFields??{},{});
@@ -477,7 +506,7 @@ describe('native API actions',()=>{
   assert.equal(new URL(req.url).origin,'https://app.famulor.io');
   assert.equal(new URL(req.url).pathname,'/api/v1'+operation.path.replace(/\{([^}]+)\}/g,(_,key:string)=>encodeURIComponent(String(required[`path_${key}`]))));
   if(operation.body?.fields){
-   const expected=Object.fromEntries(operation.body.fields.filter(field=>field.required).map(field=>[field.name,required[`body_${field.name}`]]));
+   const expected=Object.fromEntries(operation.body.fields.filter(field=>Object.hasOwn(required,`body_${field.name}`)).map(field=>[field.name,required[`body_${field.name}`]]));
    assert.deepEqual(req.body,operation.body.required||Object.keys(expected).length?expected:undefined);
   }
   assert.deepEqual(result[0][0].pairedItem,{item:0});
