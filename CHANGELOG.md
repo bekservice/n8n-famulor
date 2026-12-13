@@ -1,3 +1,8 @@
+## 2.27.0 — 2026-12-13
+
+- Set the recipient countries in an RCS application and check the reviewed draft before booking.
+- After publication, update your community node to `n8n-nodes-famulor@2.27.0`.
+
 ## 2.26.0 — 2026-12-13
 
 - Choose a Messenger Page with a Business Login code. Existing token mappings stay available.
