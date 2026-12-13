@@ -143,6 +143,8 @@ Release by pushing the reviewed commit and a matching version tag. The existing 
 
 The linter uses the unmodified official `@n8n/node-cli` strict configuration. The official scanner checks both shipped source and compiled output before publication. The CommonJS test harness uses `.cts` files and is compiled/executed separately; it is not part of the Cloud node runtime. Build scripts invoke the package’s pinned TypeScript compiler directly so scanner tooling cannot replace it through a conflicting `tsc` binary.
 
+To add specific optional fields to existing actions, run the generator with `--add-optional-fields updateAssistant,replaceAssistant --fields knowledge_search_announcement_enabled,knowledge_search_announcement_text`. Run it again with `--check` to verify the generated catalog.
+
 ## Campaign launch and analytics
 
 Use **Campaigns → Launch a campaign** to start a draft campaign now or at a later `start_at`. Launching requires `compliance_attestation: true`: you confirm that the campaign complies with the laws and consent rules for the contacts being called. Map `sequence_hash` unchanged from **Get a campaign** to refuse a launch when the call sequence changed after you reviewed it. **Pause a campaign**, **Resume a campaign**, **Cancel a campaign's schedule** and **Get campaign analytics** use the same campaign selection. Saved **Start a campaign** nodes keep sending no body; a sequence campaign that was never launched is refused with the API's message until it is launched.

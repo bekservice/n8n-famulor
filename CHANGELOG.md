@@ -1,3 +1,8 @@
+## 2.25.0 — 2026-12-13
+
+- Set the announcement and text used during an assistant’s knowledge search.
+- After publication, update your community node to `n8n-nodes-famulor@2.25.0`.
+
 ## 2.24.1 — 2026-12-13
 
 - Require an area code for local number verification. Keep the saved Prefix input optional for mobile and national numbers.
