@@ -729,3 +729,14 @@ describe('Campaign Dialer actions',()=>{
   assert.equal(requests[0].body,undefined);
  });
 });
+
+it('can enable and disable the Gmail or Outlook workspace signature independently', async () => {
+ const requests:IHttpRequestOptions[]=[];
+ for(const choice of [true,false]) {
+  await node.execute.call(context({resource:'Messaging',operation:'updateMessagingConnector',path_id:uuid,optionalFields:{body_use_workspace_signature:choice}},async request=>{
+   requests.push(request);
+   return {statusCode:200,body:{data:{id:uuid}}};
+  }));
+ }
+ assert.deepEqual(requests.map(request=>request.body),[{use_workspace_signature:true},{use_workspace_signature:false}]);
+});
