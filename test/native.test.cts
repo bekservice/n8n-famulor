@@ -614,6 +614,17 @@ describe('SMS with optional RCS',()=>{
 });
 
 
+it('can enable and disable the Gmail or Outlook workspace signature independently', async () => {
+ const requests:IHttpRequestOptions[]=[];
+ for(const choice of [true,false]) {
+  await node.execute.call(context({resource:'Messaging',operation:'updateMessagingConnector',path_id:uuid,optionalFields:{body_use_workspace_signature:choice}},async request=>{
+   requests.push(request);
+   return {statusCode:200,body:{data:{id:uuid}}};
+  }));
+ }
+ assert.deepEqual(requests.map(request=>request.body),[{use_workspace_signature:true},{use_workspace_signature:false}]);
+});
+
 it('preserves explicit true and false incoming RCS default choices as optional connector fields',async()=>{
  const operation=operations.find(operation=>operation.id==='updateMessagingConnector')!;
  const requests:IHttpRequestOptions[]=[];

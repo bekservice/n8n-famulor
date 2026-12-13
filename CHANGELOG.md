@@ -1,3 +1,8 @@
+## 2.24.0 — 2026-12-13
+
+- Use the optional workspace signature setting in Update messaging connector for Gmail and Outlook replies and drafts. Existing workflows keep their settings.
+- After publication, update your community node to `n8n-nodes-famulor@2.24.0`.
+
 ## 2.23.0 — 2026-12-12
 
 - Read yesterday’s workspace results, hourly counts and matched credits. Preview a proposed improvement for a failed test and compare it with current and saved instructions after approval.
