@@ -498,11 +498,24 @@ describe('native API actions',()=>{
    assert.equal(field.type,'boolean');assert.equal(field.required,false);
   }
  });
- it('registers 561 native choices and preserves saved v2 action and webhook nodes',()=>{
-  assert.equal(operations.length,561);assert.equal(catalogSource.count,561);
+ it('reads and updates anonymous call blocking using the workspace setting',()=>{
+  for(const [id,method] of [['getAnonymousCallBlocking','GET'],['updateAnonymousCallBlocking','PATCH']]){
+   const action=operations.find(op=>op.id===id);
+   assert.ok(action);
+   assert.equal(action.path,'/settings/anonymous-calls');
+   assert.equal(action.method,method);
+   if(method==='PATCH'){
+    const field=action.body?.fields?.find(item=>item.name==='block_anonymous_calls');
+    assert.equal(field?.type,'boolean');
+    assert.equal(field?.required,true);
+   }
+  }
+ });
+ it('registers 563 native choices and preserves saved v2 action and webhook nodes',()=>{
+  assert.equal(operations.length,563);assert.equal(catalogSource.count,563);
   const choices=node.description.properties.filter(prop=>prop.name==='operation').flatMap(prop=>prop.options??[]);
-  assert.equal(choices.length,561);
-  assert.equal(new Set(operations.map(operation=>operation.id )).size,561);
+  assert.equal(choices.length,563);
+  assert.equal(new Set(operations.map(operation=>operation.id )).size,563);
   assert.equal(new Famulor().getNodeType(2).description.version,2);
   assert.equal(new Famulor().getNodeType().description.version,3);
   assert.equal(new FamulorTrigger().getNodeType(2).description.version,2);
