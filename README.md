@@ -1,6 +1,6 @@
 # Famulor for n8n
 
-Official community package for the [Famulor workspace API](https://docs.famulor.io/api-reference/introduction): **561 native actions**, **32 polling events** and **six signed webhook events**.
+Official community package for the [Famulor workspace API](https://docs.famulor.io/api-reference/introduction): **563 native actions**, **32 polling events** and **six signed webhook events**.
 
 From **n8n-nodes-famulor 2.33.0**, use **Get Milian Autopilot** and **Update Milian Autopilot** to check or change dashboard suggestions for the workspace. They are on by default. **Get Milian suggestion** checks the past 24 hours for calls and post-call automations. It can return no suggestion. It never places a call or sends a message.
 
@@ -38,6 +38,8 @@ Every operation in the pinned public OpenAPI contract has a native **Resource â†
 - Voices, widgets, simulations, QA, translations, versions and catalog
 - Account, API keys, settings, integrations, billing, dashboards and workspaces
 - Loop, carrier connections, SIP trunks, caller IDs and whitelabel administration
+
+**Anonymous calls.** Use Settings â†’ Get anonymous call blocking to read the workspace policy. Update anonymous call blocking takes a boolean. Set it to false to accept calls without caller ID again. Individual blocks still apply.
 
 **Personal settings:** low-credit warning preferences and other user-specific operations require user-owned credentials. A service-account workspace key has no associated user; granting additional scopes does not change that. Manage personal warnings in Famulor Settings when using a service-account key.
 
@@ -139,7 +141,7 @@ node scripts/generate-catalog.mjs path/to/openapi.json --add-operations newOpera
 
 Replace `newOperationId` with an operation not already in this catalog, and omit `--check` to add it. Additive mode rejects unknown or duplicate IDs and any replacement of an existing operation. Metadata keeps the original full-catalog SHA and records the source SHA plus operation IDs for each additive selection; it does not claim the entire latest specification was imported. The generator also retains `--add-optional-fields` for adding only optional inputs to an existing operation, and `--refresh-operations` for a reviewed scoped refresh that preserves saved routes, field names, types and requiredness. These scoped modes preserve unrelated operation descriptors.
 
-Tests protect all 501 upstream 2.5.0 and 510 saved 2.8.0 operation inputs and execute all 561 registered native choices with actual n8n builder defaults, every polling event's baseline/emission/deduplication path, all signed webhook event choices, selectors, pagination failures, optional-input behavior and saved-node version routing against mocked HTTP. These tests do not start real calls, send messages, purchase resources or alter customer workspaces.
+Tests protect all 501 upstream 2.5.0 and 510 saved 2.8.0 operation inputs and execute all 563 registered native choices with actual n8n builder defaults, every polling event's baseline/emission/deduplication path, all signed webhook event choices, selectors, pagination failures, optional-input behavior and saved-node version routing against mocked HTTP. These tests do not start real calls, send messages, purchase resources or alter customer workspaces.
 
 Release by pushing the reviewed commit and a matching version tag. The existing **Publish** GitHub Actions workflow installs the lockfile, builds, lints, tests, and publishes the package with npm provenance. npm publication and n8n Creator Portal verification are separate outcomes.
 

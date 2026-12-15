@@ -1,3 +1,8 @@
+## 2.34.0 — 2026-12-16
+
+- Read and update anonymous inbound call blocking in Settings. Existing action keys and triggers are unchanged.
+- After publication, update your community node to `n8n-nodes-famulor@2.34.0`.
+
 ## 2.33.0 — 2026-12-13
 
 - Add three Milian actions to version 3. Read the workspace setting, turn Milian Autopilot on or off, or check for a suggestion about recent calls and automations. Reading a suggestion never starts a call or sends a message.
