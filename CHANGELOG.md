@@ -1,3 +1,8 @@
+## 2.34.0 — 2026-12-15
+
+- Send questions and retrieve replies on direct custom channels. Keep the same user and conversation IDs for follow-ups.
+- After publication, update your community node to `n8n-nodes-famulor@2.34.0`.
+
 ## 2.33.0 — 2026-12-13
 
 - Add three Milian actions to version 3. Read the workspace setting, turn Milian Autopilot on or off, or check for a suggestion about recent calls and automations. Reading a suggestion never starts a call or sends a message.
