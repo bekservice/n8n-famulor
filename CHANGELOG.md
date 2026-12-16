@@ -1,3 +1,8 @@
+## 2.34.0 — 2026-12-16
+
+- Find FAQ gaps in a selected knowledge base with Milian. Confirm credit use before running this action. Review optional answers and their sources before saving each FAQ.
+- Request grouped excerpts with the optional `include_facts` field on document chunks. Existing mappings remain valid. After publication, update to `n8n-nodes-famulor@2.34.0`.
+
 ## 2.33.0 — 2026-12-13
 
 - Add three Milian actions to version 3. Read the workspace setting, turn Milian Autopilot on or off, or check for a suggestion about recent calls and automations. Reading a suggestion never starts a call or sends a message.
